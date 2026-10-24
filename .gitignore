@@ -1,0 +1,26 @@
+# Referências visuais (imagens de terceiros, ficam só local)
+referencias/
+
+# Dependências e build (Next.js)
+node_modules/
+.next/
+out/
+build/
+
+# Variáveis de ambiente e segredos
+.env
+.env.*
+!.env.example
+
+# Vercel / Supabase local
+.vercel/
+supabase/.temp/
+
+# Sistema e editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.log
