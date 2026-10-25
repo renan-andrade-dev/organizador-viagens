@@ -1,0 +1,57 @@
+import type { Item } from "./types";
+
+// Dados de exemplo até o Supabase entrar.
+export const itens: Item[] = [
+  {
+    id: "ilhabela",
+    tipo: "viagem",
+    titulo: "Ilhabela",
+    status: "planejado",
+    local: "litoral norte",
+    dataInicio: "2026-11-16",
+    dataFim: "2026-11-19",
+    custoEstimado: 2400,
+    capa: "ilhabela",
+    mala: { total: 20, prontos: 8 },
+  },
+  {
+    id: "pinacoteca",
+    tipo: "evento",
+    titulo: "Exposição na Pinacoteca",
+    status: "planejado",
+    local: "Luz",
+    dataInicio: "2026-11-29",
+    custoEstimado: 30,
+    capa: "pinacoteca",
+  },
+  {
+    id: "mirante-9-julho",
+    tipo: "role",
+    titulo: "Mirante 9 de Julho",
+    status: "planejado",
+    local: "Bela Vista",
+    mesEstimado: "2026-12",
+    custoEstimado: 0,
+    capa: "mirante",
+  },
+  {
+    id: "jericoacoara",
+    tipo: "viagem",
+    titulo: "Jericoacoara",
+    status: "quero_ir",
+    local: "Ceará",
+    mesEstimado: "2027-07",
+    custoEstimado: 6500,
+    capa: "jericoacoara",
+  },
+  {
+    id: "casa-do-porco",
+    tipo: "role",
+    titulo: "A Casa do Porco",
+    status: "feito",
+    local: "República",
+    dataInicio: "2026-10-12",
+    custoEstimado: 380,
+    capa: "casa-do-porco",
+  },
+];

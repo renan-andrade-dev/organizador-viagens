@@ -1,0 +1,61 @@
+import type { Capa as CapaNome } from "@/lib/types";
+
+// Ilustrações provisórias no lugar das fotos do casal (entram com o Supabase Storage).
+const cenas: Record<CapaNome, React.ReactNode> = {
+  ilhabela: (
+    <>
+      <rect width="350" height="250" fill="#8FD3E8" />
+      <circle cx="270" cy="60" r="26" fill="#FFD166" />
+      <path d="M0 132 L56 86 L100 108 L158 52 L216 112 L260 90 L350 124 V250 H0Z" fill="#2D6A4F" />
+      <path d="M0 146 L90 122 L170 138 L250 118 L350 140 V250 H0Z" fill="#40916C" />
+      <rect y="154" width="350" height="96" fill="#0A9396" />
+      <path d="M0 212 Q175 186 350 216 V250 H0Z" fill="#F1D6A8" />
+    </>
+  ),
+  pinacoteca: (
+    <>
+      <rect width="350" height="250" fill="#F2E8DA" />
+      <path
+        d="M70 230 V120 a35 35 0 0 1 70 0 V230 M210 230 V120 a35 35 0 0 1 70 0 V230"
+        fill="none"
+        stroke="#B5543C"
+        strokeWidth="18"
+      />
+    </>
+  ),
+  mirante: (
+    <>
+      <rect width="350" height="250" fill="#FFB4A2" />
+      <circle cx="250" cy="90" r="40" fill="#FB8500" />
+      <path
+        d="M0 250 V170 H50 V130 H100 V180 H150 V110 H200 V190 H250 V150 H300 V180 H350 V250Z"
+        fill="#264653"
+      />
+    </>
+  ),
+  jericoacoara: (
+    <>
+      <rect width="350" height="250" fill="#FFD9A0" />
+      <circle cx="90" cy="70" r="30" fill="#FFF3C4" />
+      <path d="M0 150 Q120 90 230 140 T350 120 V250 H0Z" fill="#E9C46A" />
+      <rect y="190" width="350" height="60" fill="#2EC4C6" />
+    </>
+  ),
+  "casa-do-porco": (
+    <>
+      <rect width="350" height="250" fill="#E9C46A" />
+      <rect y="160" width="350" height="90" fill="#8C4A2F" />
+      <path d="M135 90 Q175 40 215 90Z" fill="#264653" />
+      <ellipse cx="180" cy="180" rx="90" ry="22" fill="#FFFFFF" />
+      <ellipse cx="180" cy="175" rx="52" ry="12" fill="#C8693A" />
+    </>
+  ),
+};
+
+export function Capa({ nome, className }: { nome: CapaNome; className?: string }) {
+  return (
+    <svg viewBox="0 0 350 250" preserveAspectRatio="xMidYMid slice" className={className} aria-hidden="true">
+      {cenas[nome]}
+    </svg>
+  );
+}
