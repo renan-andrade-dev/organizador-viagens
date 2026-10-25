@@ -11,6 +11,19 @@ export function diasEntre(de: string, ate: string): number {
   return Math.round((Date.parse(ate) - Date.parse(de)) / DIA_MS);
 }
 
+/** "23 / dias pra ir", "1 / dia pra ir", "hoje / é o dia!" */
+export function contagemRegressiva(hoje: string, data: string): { valor: string; rotulo: string } {
+  const dias = diasEntre(hoje, data);
+  if (dias > 1) return { valor: String(dias), rotulo: "dias pra ir" };
+  if (dias === 1) return { valor: "1", rotulo: "dia pra ir" };
+  return { valor: "hoje", rotulo: dias === 0 ? "é o dia!" : "em andamento" };
+}
+
+/** 4.5 → "4,5" */
+export function nota(valor: number): string {
+  return valor.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+}
+
 function utc(data: string): Date {
   return new Date(`${data}T12:00:00Z`);
 }

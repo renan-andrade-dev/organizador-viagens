@@ -12,6 +12,7 @@ export const itens: Item[] = [
     dataFim: "2026-11-19",
     custoEstimado: 2400,
     capa: "ilhabela",
+    notas: "Reservar a travessia da balsa com antecedência. Levar repelente (borrachudo!).",
     mala: { total: 20, prontos: 8 },
   },
   {
@@ -50,9 +51,18 @@ export const itens: Item[] = [
     titulo: "A Casa do Porco",
     status: "feito",
     local: "República",
+    categoria: "Restaurante",
+    faixaPreco: 3,
     dataInicio: "2026-10-12",
-    custoEstimado: 380,
+    custoEstimado: 350,
+    gastoReal: 380,
     capa: "casa-do-porco",
+    fotos: ["prato", "drinks", "casa-do-porco"],
+    avaliacoes: { renan: 4.5, ingrid: 5 },
+    impressoes: {
+      renan: "A barriga de porco é surreal. Fila de 40 min, mas valeu.",
+      ingrid: "Voltaria amanhã. Próxima vez: sobremesa de milho!",
+    },
   },
   {
     id: "florianopolis",
@@ -62,8 +72,13 @@ export const itens: Item[] = [
     local: "Santa Catarina",
     dataInicio: "2026-02-10",
     dataFim: "2026-02-14",
-    custoEstimado: 3100,
+    custoEstimado: 2800,
+    gastoReal: 3100,
     capa: "florianopolis",
+    fotos: ["florianopolis", "drinks", "prato"],
+    impressoes: {
+      ingrid: "Lagoa da Conceição no fim de tarde foi o melhor momento da viagem.",
+    },
   },
   {
     id: "rio",

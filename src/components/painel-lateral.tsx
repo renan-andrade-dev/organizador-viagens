@@ -79,10 +79,12 @@ export function UltimosFeitos({ itens }: { itens: Item[] }) {
     <Cartao titulo="Últimos feitos" href="/fotos" acao="Ver fotos">
       <ul className="grid grid-cols-2 gap-3">
         {feitos.map((item) => (
-          <li key={item.id} className="flex flex-col gap-1.5">
-            <Capa nome={item.capa} className="aspect-square w-full rounded-2xl" />
-            <span className="truncate text-sm font-bold">{item.titulo}</span>
-            <span className="-mt-1 text-xs text-ink-2">{quando(item)}</span>
+          <li key={item.id}>
+            <Link href={`/item/${item.id}`} className="group flex flex-col gap-1.5 text-ink no-underline">
+              <Capa nome={item.capa} className="aspect-square w-full rounded-2xl" />
+              <span className="truncate text-sm font-bold group-hover:underline">{item.titulo}</span>
+              <span className="-mt-1 text-xs text-ink-2">{quando(item)}</span>
+            </Link>
           </li>
         ))}
       </ul>

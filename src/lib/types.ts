@@ -2,7 +2,18 @@ export type ItemTipo = "viagem" | "role" | "evento";
 
 export type ItemStatus = "quero_ir" | "planejado" | "feito" | "descartado";
 
-export type Capa = "ilhabela" | "pinacoteca" | "mirante" | "jericoacoara" | "casa-do-porco" | "florianopolis" | "rio";
+export type Capa =
+  | "ilhabela"
+  | "pinacoteca"
+  | "mirante"
+  | "jericoacoara"
+  | "casa-do-porco"
+  | "florianopolis"
+  | "rio"
+  | "prato"
+  | "drinks";
+
+export type Pessoa = "renan" | "ingrid";
 
 export interface Item {
   id: string;
@@ -18,6 +29,20 @@ export interface Item {
   mesEstimado?: string;
   custoEstimado?: number;
   capa: Capa;
+  /** Fotos do item (provisórias até o Supabase Storage) */
+  fotos?: Capa[];
+  /** Anotações livres do casal */
+  notas?: string;
+  /** Rolês: "Restaurante", "Bar", "Parque", "Trilha"... */
+  categoria?: string;
+  /** Rolês: faixa de preço de 1 a 4 ($ a $$$$) */
+  faixaPreco?: 1 | 2 | 3 | 4;
+  /** Quanto custou de fato, depois de feito */
+  gastoReal?: number;
+  /** Rolês: nota de cada um, de 0 a 5 */
+  avaliacoes?: Partial<Record<Pessoa, number>>;
+  /** Texto de cada um: "Diário" nos rolês, "O que achamos" nas viagens */
+  impressoes?: Partial<Record<Pessoa, string>>;
   /** Só viagens */
   mala?: { total: number; prontos: number };
 }

@@ -87,12 +87,21 @@ export function Sidebar({ ativa }: { ativa?: Aba }) {
 }
 
 /** Estrutura comum das páginas: menu lateral (computador) ou barra inferior (celular) */
-export function AppShell({ ativa, children }: { ativa?: Aba; children: React.ReactNode }) {
+export function AppShell({
+  ativa,
+  barraInferior = true,
+  children,
+}: {
+  ativa?: Aba;
+  /** Telas de detalhe escondem a barra no celular (têm botão de voltar) */
+  barraInferior?: boolean;
+  children: React.ReactNode;
+}) {
   return (
     <>
       <Sidebar ativa={ativa} />
       <div className="lg:pl-64">{children}</div>
-      <BottomNav ativa={ativa} />
+      {barraInferior && <BottomNav ativa={ativa} />}
     </>
   );
 }

@@ -64,6 +64,20 @@ const cenas: Record<CapaNome, React.ReactNode> = {
       <rect y="200" width="350" height="50" fill="#0A9396" />
     </>
   ),
+  prato: (
+    <>
+      <rect width="350" height="250" fill="#F4A261" />
+      <circle cx="175" cy="130" r="80" fill="#FFFFFF" />
+      <circle cx="175" cy="130" r="46" fill="#9B2226" />
+    </>
+  ),
+  drinks: (
+    <>
+      <rect width="350" height="250" fill="#2A9D8F" />
+      <rect x="110" y="60" width="44" height="150" rx="12" fill="#E9C46A" />
+      <rect x="190" y="80" width="44" height="130" rx="12" fill="#E76F51" />
+    </>
+  ),
 };
 
 export function Capa({ nome, className }: { nome: CapaNome; className?: string }) {
