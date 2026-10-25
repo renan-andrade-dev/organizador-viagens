@@ -21,10 +21,10 @@ export function ProximaViagem({ viagem, hoje }: { viagem: Item; hoje: string }) 
   return (
     <section aria-label="Próxima viagem" className="mx-5 overflow-hidden rounded-[26px] bg-surface shadow-card">
       <div className="relative">
-        <Capa nome={viagem.capa} className="block aspect-[7/5] w-full" />
+        <Capa nome={viagem.capa} className="block aspect-[7/5] w-full lg:aspect-[16/7]" />
         <div className="absolute bottom-4 left-[18px] flex flex-col gap-0.5 text-white [text-shadow:0_2px_10px_rgba(0,0,0,0.35)]">
           <span className="text-[11px] font-bold uppercase tracking-[0.18em]">Próxima viagem</span>
-          <h2 className="font-display text-[38px] leading-tight">{viagem.titulo}</h2>
+          <h2 className="font-display text-[38px] leading-tight lg:text-5xl">{viagem.titulo}</h2>
         </div>
         {viagem.dataInicio && (
           <span className="absolute right-3.5 top-3.5 rounded-full bg-bg px-3 py-2 text-[13px] font-bold">

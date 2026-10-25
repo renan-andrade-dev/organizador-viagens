@@ -50,6 +50,20 @@ const cenas: Record<CapaNome, React.ReactNode> = {
       <ellipse cx="180" cy="175" rx="52" ry="12" fill="#C8693A" />
     </>
   ),
+  florianopolis: (
+    <>
+      <rect width="350" height="250" fill="#64B7C9" />
+      <circle cx="260" cy="70" r="28" fill="#FFD166" />
+      <path d="M0 170 Q175 120 350 175 V250 H0Z" fill="#F1D6A8" />
+    </>
+  ),
+  rio: (
+    <>
+      <rect width="350" height="250" fill="#8FD3E8" />
+      <path d="M0 180 L80 90 L130 140 L190 60 L250 150 L350 120 V250 H0Z" fill="#2D6A4F" />
+      <rect y="200" width="350" height="50" fill="#0A9396" />
+    </>
+  ),
 };
 
 export function Capa({ nome, className }: { nome: CapaNome; className?: string }) {

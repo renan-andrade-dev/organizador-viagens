@@ -1,8 +1,9 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { BottomNav } from "@/components/bottom-nav";
 import { IconRoleta } from "@/components/icons";
 import { LinhaDoTempo } from "@/components/linha-do-tempo";
+import { AppShell } from "@/components/navegacao";
+import { MapaPrevia, UltimosFeitos } from "@/components/painel-lateral";
 import { ProximaViagem, SemProximaViagem } from "@/components/proxima-viagem";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { dataPorExtenso, hojeSP } from "@/lib/datas";
@@ -25,7 +26,7 @@ async function Inicio() {
           <ThemeToggle />
         </div>
         <div className="flex items-end justify-between gap-3">
-          <h1 className="font-display text-[clamp(26px,7.6vw,30px)] leading-[1.1] text-balance">Oi, Renan &amp; Ingrid</h1>
+          <h1 className="font-display text-[clamp(26px,7.6vw,30px)] leading-[1.1] text-balance lg:text-[40px]">Oi, Renan &amp; Ingrid</h1>
           <button
             type="button"
             aria-label="Girar a roleta"
@@ -36,9 +37,18 @@ async function Inicio() {
         </div>
       </header>
 
-      {proxima ? <ProximaViagem viagem={proxima} hoje={hoje} /> : <SemProximaViagem />}
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-8 lg:px-5">
+        <div className="flex flex-col gap-5 lg:[&>*]:mx-0 lg:[&>section]:px-0">
+          {proxima ? <ProximaViagem viagem={proxima} hoje={hoje} /> : <SemProximaViagem />}
+          <LinhaDoTempo itens={itens} />
+        </div>
 
-      <LinhaDoTempo itens={itens} />
+        {/* No computador, o que no celular fica em outras abas aparece ao lado */}
+        <aside className="hidden flex-col gap-5 lg:flex">
+          <MapaPrevia />
+          <UltimosFeitos itens={itens} />
+        </aside>
+      </div>
     </>
   );
 }
@@ -55,13 +65,12 @@ function Carregando() {
 
 export default function Page() {
   return (
-    <>
-      <main className="mx-auto flex max-w-md flex-col gap-5 pb-32 pt-6">
+    <AppShell ativa="inicio">
+      <main className="mx-auto flex max-w-md flex-col gap-5 pb-32 pt-6 md:max-w-xl lg:max-w-6xl lg:px-5 lg:pb-12 lg:pt-10">
         <Suspense fallback={<Carregando />}>
           <Inicio />
         </Suspense>
       </main>
-      <BottomNav ativa="inicio" />
-    </>
+    </AppShell>
   );
 }

@@ -2,7 +2,7 @@ export type ItemTipo = "viagem" | "role" | "evento";
 
 export type ItemStatus = "quero_ir" | "planejado" | "feito" | "descartado";
 
-export type Capa = "ilhabela" | "pinacoteca" | "mirante" | "jericoacoara" | "casa-do-porco";
+export type Capa = "ilhabela" | "pinacoteca" | "mirante" | "jericoacoara" | "casa-do-porco" | "florianopolis" | "rio";
 
 export interface Item {
   id: string;
