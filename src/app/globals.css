@@ -22,8 +22,9 @@
   --dot-evento: #b5179e;
   --dot-role: #ee9b00;
   --shadow: rgba(14, 42, 48, 0.1);
-  --map-land: #efe6d8;
-  --map-visited: #d3ecea;
+  --map-land: #ebe1d1;
+  --map-neighbor: #f4ece1;
+  --map-visited: #c6e6e2;
   --map-route: #005f73;
   --map-glow: transparent;
   color-scheme: light;
@@ -49,6 +50,7 @@
   --dot-role: #ee9b00;
   --shadow: rgba(0, 0, 0, 0.4);
   --map-land: #1a2140;
+  --map-neighbor: #121831;
   --map-visited: #0a9396;
   --map-route: #7fd8d9;
   --map-glow: rgba(46, 196, 198, 0.75);
@@ -98,5 +100,16 @@
   :focus-visible {
     outline: 2px solid var(--link);
     outline-offset: 2px;
+  }
+
+  /* As cores do mapa são lidas pelo JavaScript (components/mapa/estilo.ts). O Tailwind descarta
+     variáveis que nenhum CSS usa, então elas são referenciadas aqui. */
+  .maplibregl-map {
+    --cores-do-mapa: var(--map-land) var(--map-neighbor) var(--map-visited) var(--map-route) var(--map-glow);
+  }
+
+  /* Pin selecionado fica por cima dos outros */
+  .maplibregl-marker:has([aria-pressed="true"]) {
+    z-index: 2;
   }
 }

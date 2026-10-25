@@ -4,6 +4,7 @@ referencias/
 # Dependências e build (Next.js)
 node_modules/
 .next/
+.next-verificacao/
 out/
 build/
 
@@ -29,3 +30,6 @@ desktop.ini
 *.tsbuildinfo
 next-env.d.ts
 *.pem
+
+# Copiado do node_modules a cada dev/build
+/public/maplibre-gl-worker.mjs

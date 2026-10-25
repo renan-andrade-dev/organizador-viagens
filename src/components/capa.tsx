@@ -78,6 +78,41 @@ const cenas: Record<CapaNome, React.ReactNode> = {
       <rect x="190" y="80" width="44" height="130" rx="12" fill="#E76F51" />
     </>
   ),
+  salvador: (
+    <>
+      <rect width="350" height="250" fill="#FFD166" />
+      <rect x="40" y="90" width="70" height="160" fill="#E76F51" />
+      <rect x="120" y="60" width="80" height="190" fill="#2A9D8F" />
+      <rect x="210" y="100" width="70" height="150" fill="#F4A261" />
+      <rect y="220" width="350" height="30" fill="#0A9396" />
+    </>
+  ),
+  "ouro-preto": (
+    <>
+      <rect width="350" height="250" fill="#CDE7EC" />
+      <path d="M0 250 V150 L120 70 L250 130 L350 90 V250Z" fill="#6E8A5A" />
+      <path d="M150 250 V150 L175 120 L200 150 V250Z" fill="#FFFFFF" />
+      <path d="M168 120 V100 H182 V120" fill="#FFFFFF" />
+    </>
+  ),
+  "buenos-aires": (
+    <>
+      <rect width="350" height="250" fill="#A8DADC" />
+      <path d="M175 30 L188 210 H162Z" fill="#FFFFFF" />
+      <rect y="210" width="350" height="40" fill="#457B9D" />
+    </>
+  ),
+  lisboa: (
+    <>
+      <rect width="350" height="250" fill="#FFE8D6" />
+      <rect x="60" y="150" width="230" height="60" rx="16" fill="#FFB703" />
+      <circle cx="110" cy="215" r="14" fill="#264653" />
+      <circle cx="240" cy="215" r="14" fill="#264653" />
+      <rect x="85" y="165" width="40" height="28" rx="4" fill="#FFF3C4" />
+      <rect x="150" y="165" width="40" height="28" rx="4" fill="#FFF3C4" />
+      <rect x="215" y="165" width="40" height="28" rx="4" fill="#FFF3C4" />
+    </>
+  ),
 };
 
 export function Capa({ nome, className }: { nome: CapaNome; className?: string }) {

@@ -11,7 +11,11 @@ export type Capa =
   | "florianopolis"
   | "rio"
   | "prato"
-  | "drinks";
+  | "drinks"
+  | "salvador"
+  | "ouro-preto"
+  | "buenos-aires"
+  | "lisboa";
 
 export type Pessoa = "renan" | "ingrid";
 
@@ -22,6 +26,12 @@ export interface Item {
   status: ItemStatus;
   /** Ex.: "litoral norte", "Luz", "Bela Vista" */
   local: string;
+  /** País (sigla ISO de 2 letras: "BR", "AR", "PT") */
+  pais: string;
+  /** Estado, quando no Brasil ("SP", "RJ") */
+  uf?: string;
+  /** Posição no mapa: [longitude, latitude] */
+  coordenadas?: [number, number];
   /** Data exata (AAAA-MM-DD) */
   dataInicio?: string;
   dataFim?: string;

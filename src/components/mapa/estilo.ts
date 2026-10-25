@@ -1,0 +1,110 @@
+import type { Map as MapaLib, StyleSpecification } from "maplibre-gl";
+import { CASA } from "@/lib/mapa";
+
+/** Cores do mapa lidas dos tokens CSS (mudam com o tema claro/escuro) */
+export function lerCores() {
+  const css = getComputedStyle(document.documentElement);
+  const v = (nome: string) => css.getPropertyValue(nome).trim();
+  return {
+    fundo: v("--bg"),
+    terra: v("--map-land"),
+    vizinhos: v("--map-neighbor"),
+    visitado: v("--map-visited"),
+    rota: v("--map-route"),
+    brilho: v("--map-glow"),
+    destaque: v("--accent"),
+    primaria: v("--primary"),
+    contorno: v("--surface"),
+  };
+}
+
+type Cores = ReturnType<typeof lerCores>;
+
+const VAZIO: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
+
+export function estiloBase(cores: Cores, visitados: { estados: string[]; paises: string[] }): StyleSpecification {
+  return {
+    version: 8,
+    sources: {
+      mundo: { type: "geojson", data: "/geo/mundo.json" },
+      brasil: { type: "geojson", data: "/geo/brasil-uf.json" },
+      sp: { type: "geojson", data: "/geo/sp.json" },
+      rotas: { type: "geojson", data: VAZIO },
+      casa: { type: "geojson", data: { type: "Point", coordinates: CASA } },
+    },
+    layers: [
+      { id: "fundo", type: "background", paint: { "background-color": cores.fundo } },
+      // Cor opaca: opacidade parcial deixa emendas visíveis entre os blocos internos do mapa
+      { id: "paises", type: "fill", source: "mundo", paint: { "fill-color": cores.vizinhos } },
+      {
+        id: "paises-visitados",
+        type: "fill",
+        source: "mundo",
+        filter: ["in", ["get", "id"], ["literal", visitados.paises]],
+        paint: { "fill-color": cores.visitado },
+      },
+      { id: "paises-borda", type: "line", source: "mundo", paint: { "line-color": cores.fundo, "line-width": 0.6 } },
+      { id: "estados", type: "fill", source: "brasil", paint: { "fill-color": cores.terra } },
+      {
+        id: "estados-brilho",
+        type: "line",
+        source: "brasil",
+        filter: ["in", ["get", "uf"], ["literal", visitados.estados]],
+        paint: { "line-color": cores.brilho, "line-width": 10, "line-blur": 10 },
+      },
+      {
+        id: "estados-visitados",
+        type: "fill",
+        source: "brasil",
+        filter: ["in", ["get", "uf"], ["literal", visitados.estados]],
+        paint: { "fill-color": cores.visitado },
+      },
+      { id: "estados-borda", type: "line", source: "brasil", paint: { "line-color": cores.fundo, "line-width": 1.2 } },
+      {
+        id: "capital",
+        type: "line",
+        source: "sp",
+        filter: ["==", ["get", "tipo"], "capital"],
+        paint: { "line-color": cores.rota, "line-width": 1.5, "line-dasharray": [2, 2] },
+      },
+      {
+        id: "rotas",
+        type: "line",
+        source: "rotas",
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": ["case", ["==", ["get", "status"], "feito"], cores.rota, cores.destaque],
+          "line-width": 2.5,
+          "line-dasharray": [0.1, 2.2],
+        },
+      },
+      {
+        id: "casa",
+        type: "circle",
+        source: "casa",
+        paint: {
+          "circle-radius": 6,
+          "circle-color": cores.primaria,
+          "circle-stroke-color": cores.contorno,
+          "circle-stroke-width": 3,
+        },
+      },
+    ],
+  };
+}
+
+/** Reaplica as cores quando o tema muda, sem recarregar o mapa */
+export function aplicarCores(mapa: MapaLib, cores: Cores) {
+  mapa.setPaintProperty("fundo", "background-color", cores.fundo);
+  mapa.setPaintProperty("paises", "fill-color", cores.vizinhos);
+  mapa.setPaintProperty("paises-visitados", "fill-color", cores.visitado);
+  mapa.setPaintProperty("paises-borda", "line-color", cores.fundo);
+  mapa.setPaintProperty("estados", "fill-color", cores.terra);
+  mapa.setPaintProperty("estados-brilho", "line-color", cores.brilho);
+  mapa.setPaintProperty("estados-visitados", "fill-color", cores.visitado);
+  mapa.setPaintProperty("estados-borda", "line-color", cores.fundo);
+  mapa.setPaintProperty("capital", "line-color", cores.rota);
+  mapa.setPaintProperty("casa", "circle-color", cores.primaria);
+  mapa.setPaintProperty("casa", "circle-stroke-color", cores.contorno);
+  mapa.setPaintProperty("rotas", "line-color", ["case", ["==", ["get", "status"], "feito"], cores.rota, cores.destaque]);
+}
