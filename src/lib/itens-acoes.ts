@@ -1,7 +1,9 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { caminhoMiniatura } from "./fotos";
 import { membroAtual } from "./membro";
+import { fotoDoLugar } from "./wikipedia";
 import { criarClienteServidor } from "./supabase/servidor";
 import type { ItemStatus, ItemTipo } from "./types";
 
@@ -109,10 +111,17 @@ export async function criarItem(_anterior: EstadoFormulario, fd: FormData): Prom
   const lido = lerFormulario(fd);
   if (!lido.linha) return { erro: lido.erro };
 
+  // Viagem já nasce com uma foto do lugar (Wikipedia), se houver. Rolês e esportes raramente têm página lá.
+  const foto = lido.linha.tipo === "viagem" ? await fotoDoLugar(lido.linha.titulo, lido.linha.local) : undefined;
+
   const supabase = await criarClienteServidor();
   const { data, error } = await supabase
     .from("itens")
-    .insert({ ...lido.linha, sugerido_por: membro.pessoa })
+    .insert({
+      ...lido.linha,
+      sugerido_por: membro.pessoa,
+      ...(foto && { capa_externa: foto.url, capa_externa_credito: foto.credito ?? null }),
+    })
     .select("id")
     .single();
   if (error) return { erro: "Não deu para salvar agora. Tente de novo em instantes." };
@@ -135,6 +144,16 @@ export async function atualizarItem(id: string, _anterior: EstadoFormulario, fd:
 export async function excluirItem(id: string): Promise<EstadoFormulario> {
   await membroAtual();
   const supabase = await criarClienteServidor();
+
+  // Os arquivos das fotos não somem sozinhos com o item: apaga do Storage antes
+  const { data: fotos } = await supabase.from("fotos").select("caminho").eq("item_id", id);
+  if (fotos?.length) {
+    const { error: erroFotos } = await supabase.storage
+      .from("fotos")
+      .remove(fotos.flatMap((f) => [f.caminho, caminhoMiniatura(f.caminho)]));
+    if (erroFotos) return { erro: "Não deu para apagar as fotos do item. Tente de novo em instantes." };
+  }
+
   const { error } = await supabase.from("itens").delete().eq("id", id);
   if (error) return { erro: "Não deu para excluir agora. Tente de novo em instantes." };
   redirect("/");

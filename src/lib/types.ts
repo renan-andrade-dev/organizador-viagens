@@ -1,3 +1,5 @@
+import type { Foto } from "./fotos";
+
 export type ItemTipo = "viagem" | "role" | "evento" | "esporte";
 
 export type ItemStatus = "quero_ir" | "planejado" | "feito" | "descartado";
@@ -39,9 +41,17 @@ export interface Item {
   /** Quando só se sabe o mês (AAAA-MM) */
   mesEstimado?: string;
   custoEstimado?: number;
-  /** Endereço da foto de capa (quando houver fotos enviadas) */
+  /** Capa em miniatura: foto do casal ou, na falta, a foto do lugar (Wikipedia) */
   capaUrl?: string;
+  /** A mesma capa em tamanho grande, para o topo do detalhe */
+  capaGrandeUrl?: string;
+  /** Foto do casal escolhida como capa */
+  capaFotoId?: string;
+  /** Foto do lugar vinda da Wikipedia (só o endereço; fica como capa enquanto não há foto do casal) */
+  capaExterna?: { url: string; credito?: string };
   totalFotos: number;
+  /** Fotos do item (só vêm carregadas na tela de detalhe) */
+  fotos?: Foto[];
   /** Anotações livres do casal */
   notas?: string;
   /** Rolês: "Restaurante", "Bar", "Parque", "Trilha"... */

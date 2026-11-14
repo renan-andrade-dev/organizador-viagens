@@ -5,6 +5,7 @@ import { nomeTipo } from "@/lib/tipos";
 import type { Item, ItemStatus, Pessoa } from "@/lib/types";
 import { AcaoStatus } from "./acao-status";
 import { CapaItem } from "./capa-item";
+import { GaleriaFotos } from "./galeria-fotos";
 import { MinhaOpiniao } from "./minha-opiniao";
 import { Numero } from "./numero";
 
@@ -135,7 +136,10 @@ export function DetalheItem({ item, hoje, eu }: { item: Item; hoje: string; eu: 
     <main className="mx-auto max-w-xl pb-10 lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-10 lg:px-10 lg:py-10">
       {/* Foto de capa: topo da tela no celular, coluna fixa no computador */}
       <div className="relative lg:sticky lg:top-10 lg:self-start">
-        <CapaItem item={item} className="block h-[330px] w-full md:rounded-b-[28px] lg:aspect-[4/3] lg:h-auto lg:rounded-[28px]" />
+        <CapaItem
+          item={{ ...item, capaUrl: item.capaGrandeUrl }}
+          className="block h-[330px] w-full md:rounded-b-[28px] lg:aspect-[4/3] lg:h-auto lg:rounded-[28px]"
+        />
         <div className="absolute inset-x-[18px] top-[22px] flex items-center justify-between">
           <Link
             href="/"
@@ -191,6 +195,8 @@ export function DetalheItem({ item, hoje, eu }: { item: Item; hoje: string; eu: 
             <p className="rounded-[20px] bg-surface p-4 leading-relaxed shadow-soft">{item.notas}</p>
           </Secao>
         )}
+
+        <GaleriaFotos itemId={item.id} fotos={item.fotos ?? []} capaFotoId={item.capaFotoId} fotoDoLugar={item.capaExterna} />
 
         {item.links.length > 0 && (
           <Secao titulo="Links">
