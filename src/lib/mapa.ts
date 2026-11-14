@@ -23,9 +23,12 @@ export function visaoDoItem(item: Item): Visao {
 /** Itens que aparecem em cada visão */
 export function itensDaVisao(itens: Item[], visao: Visao): Item[] {
   const comPosicao = itens.filter((i) => i.coordenadas && i.status !== "descartado");
-  if (visao === "sp") return comPosicao.filter((i) => i.uf === "SP");
-  if (visao === "mundo") return comPosicao.filter((i) => i.tipo === "viagem");
-  return comPosicao.filter((i) => i.tipo === "viagem" && i.pais === "BR");
+  const emSP = (i: Item) => i.pais === "BR" && i.uf === "SP";
+  if (visao === "sp") return comPosicao.filter(emSP);
+  // Rolês e eventos de São Paulo ficam só na visão SP (são muitos e próximos); os de fora entram nas outras
+  const foraDeSP = comPosicao.filter((i) => i.tipo === "viagem" || !emSP(i));
+  if (visao === "mundo") return foraDeSP;
+  return foraDeSP.filter((i) => i.pais === "BR");
 }
 
 /** Curva suave entre dois pontos, para desenhar as rotas pontilhadas */

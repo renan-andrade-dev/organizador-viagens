@@ -2,7 +2,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { BotaoSair } from "@/components/botao-sair";
 import Link from "next/link";
-import { IconMais, IconRoleta } from "@/components/icons";
+import { IconMais } from "@/components/icons";
 import { LinhaDoTempo } from "@/components/linha-do-tempo";
 import { AppShell } from "@/components/navegacao";
 import { MapaPrevia, UltimosFeitos } from "@/components/painel-lateral";
@@ -33,16 +33,7 @@ async function Inicio() {
             <ThemeToggle />
           </div>
         </div>
-        <div className="flex items-end justify-between gap-3">
-          <h1 className="font-display text-[clamp(26px,7.6vw,30px)] leading-[1.1] text-balance lg:text-[40px]">Oi, {membro.nome}</h1>
-          <button
-            type="button"
-            aria-label="Girar a roleta"
-            className="flex size-12 flex-none items-center justify-center rounded-full bg-accent text-on-accent"
-          >
-            <IconRoleta />
-          </button>
-        </div>
+        <h1 className="font-display text-[clamp(26px,7.6vw,30px)] leading-[1.1] text-balance lg:text-[40px]">Oi, {membro.nome}</h1>
       </header>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-8 lg:px-5">

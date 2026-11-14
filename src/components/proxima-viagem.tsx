@@ -39,7 +39,7 @@ export function SemProximaViagem() {
     <section className="mx-5 flex flex-col items-start gap-2 rounded-[26px] bg-surface p-6 shadow-card lg:p-8">
       <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-eyebrow">Próxima viagem</span>
       <p className="font-display text-2xl">Nenhuma viagem marcada ainda.</p>
-      <p className="font-hand text-2xl text-ink-2">bora sortear uma?</p>
+      <p className="font-hand text-2xl text-ink-2">bora marcar uma?</p>
     </section>
   );
 }

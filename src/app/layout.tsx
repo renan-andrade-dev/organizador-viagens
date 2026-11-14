@@ -22,6 +22,8 @@ const caveat = Caveat({
 export const metadata: Metadata = {
   title: "Renan & Ingrid",
   description: "Nossas viagens, rolês e eventos.",
+  // Site privado: não aparecer no Google
+  robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = {
