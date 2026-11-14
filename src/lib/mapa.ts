@@ -13,9 +13,6 @@ export const visoes: { id: Visao; label: string; limites: Limites }[] = [
 /** Ponto de partida das rotas: a casa do casal, em São Paulo */
 export const CASA: [number, number] = [-46.633, -23.55];
 
-/** Sigla ISO → código numérico usado no mapa-múndi (Natural Earth) */
-export const codigoPais: Record<string, string> = { BR: "076", AR: "032", PT: "620" };
-
 /** Em qual visão o item aparece por padrão */
 export function visaoDoItem(item: Item): Visao {
   if (item.pais !== "BR") return "mundo";

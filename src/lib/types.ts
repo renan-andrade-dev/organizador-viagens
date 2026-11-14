@@ -2,6 +2,7 @@ export type ItemTipo = "viagem" | "role" | "evento";
 
 export type ItemStatus = "quero_ir" | "planejado" | "feito" | "descartado";
 
+/** Ilustrações da tela de login (as fotos dos itens entram com o upload) */
 export type Capa =
   | "ilhabela"
   | "pinacoteca"
@@ -38,9 +39,9 @@ export interface Item {
   /** Quando só se sabe o mês (AAAA-MM) */
   mesEstimado?: string;
   custoEstimado?: number;
-  capa: Capa;
-  /** Fotos do item (provisórias até o Supabase Storage) */
-  fotos?: Capa[];
+  /** Endereço da foto de capa (quando houver fotos enviadas) */
+  capaUrl?: string;
+  totalFotos: number;
   /** Anotações livres do casal */
   notas?: string;
   /** Rolês: "Restaurante", "Bar", "Parque", "Trilha"... */
@@ -55,4 +56,7 @@ export interface Item {
   impressoes?: Partial<Record<Pessoa, string>>;
   /** Só viagens */
   mala?: { total: number; prontos: number };
+  /** Instagram, site, ingresso, Google Maps... */
+  links: string[];
+  sugeridoPor?: Pessoa;
 }

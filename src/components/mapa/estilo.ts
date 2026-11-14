@@ -40,7 +40,7 @@ export function estiloBase(cores: Cores, visitados: { estados: string[]; paises:
         id: "paises-visitados",
         type: "fill",
         source: "mundo",
-        filter: ["in", ["get", "id"], ["literal", visitados.paises]],
+        filter: ["in", ["get", "iso2"], ["literal", visitados.paises]],
         paint: { "fill-color": cores.visitado },
       },
       { id: "paises-borda", type: "line", source: "mundo", paint: { "line-color": cores.fundo, "line-width": 0.6 } },

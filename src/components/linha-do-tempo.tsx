@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { mesCurto, preco } from "@/lib/datas";
 import type { Item, ItemStatus, ItemTipo } from "@/lib/types";
-import { Capa } from "./capa";
+import { CapaItem } from "./capa-item";
 
 const abas: { status: ItemStatus; label: string; vazio: string }[] = [
   { status: "planejado", label: "Em breve", vazio: "Nada planejado por enquanto." },
@@ -46,7 +46,7 @@ function Linha({ item, ultima }: { item: Item; ultima: boolean }) {
         {!ultima && <span className="w-[1.5px] flex-1 bg-line" />}
       </div>
       <Link href={`/item/${item.id}`} className="group mb-3.5 flex items-center gap-3 rounded-2xl text-ink no-underline">
-        <Capa nome={item.capa} className="size-14 flex-none rounded-[14px]" />
+        <CapaItem item={item} className="size-14 flex-none rounded-[14px]" />
         <div className="flex min-w-0 flex-col gap-0.5">
           <span className="truncate font-bold group-hover:underline">{item.titulo}</span>
           <span className="truncate text-[13px] text-ink-2">{subtitulo}</span>

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { pessoas } from "@/lib/casal";
 import { contagemRegressiva, diasEntre, mesCurto, nota, periodo, preco, valorCurto } from "@/lib/datas";
 import type { Item, ItemStatus, ItemTipo } from "@/lib/types";
-import { Capa } from "./capa";
+import { CapaItem } from "./capa-item";
 import { Numero } from "./numero";
 
 const nomeTipo: Record<ItemTipo, string> = { viagem: "Viagem", role: "Rolê", evento: "Evento" };
@@ -40,7 +40,7 @@ function numeros(item: Item, hoje: string) {
     if (item.tipo === "viagem" && item.dataInicio && item.dataFim) {
       lista.push({ valor: String(diasEntre(item.dataInicio, item.dataFim) + 1), rotulo: "dias" });
     }
-    if (item.fotos?.length && lista.length < 2) lista.push({ valor: String(item.fotos.length), rotulo: "fotos" });
+    if (item.totalFotos && lista.length < 2) lista.push({ valor: String(item.totalFotos), rotulo: "fotos" });
     if (gasto !== undefined) lista.push({ valor: `R$ ${valorCurto(gasto)}`, rotulo: item.gastoReal ? "gasto real" : "estimado" });
     return lista.slice(0, 3);
   }
@@ -100,25 +100,14 @@ function Impressoes({ item }: { item: Item }) {
   );
 }
 
-function Fotos({ fotos }: { fotos: Item["fotos"] & {} }) {
-  const [principal, ...resto] = fotos;
-  return (
-    <Secao
-      titulo="Fotos"
-      extra={
-        <Link href="/fotos" className="text-sm font-bold no-underline">
-          Ver todas
-        </Link>
-      }
-    >
-      <div className="grid grid-cols-[2fr_1fr] grid-rows-[76px_76px] gap-2 lg:grid-rows-[110px_110px]">
-        <Capa nome={principal} className="row-span-2 size-full rounded-2xl" />
-        {resto.slice(0, 2).map((f, i) => (
-          <Capa key={i} nome={f} className="size-full rounded-2xl" />
-        ))}
-      </div>
-    </Secao>
-  );
+/** "instagram.com/bardojuarez" a partir do link completo */
+function linkCurto(url: string) {
+  try {
+    const u = new URL(url);
+    return (u.hostname.replace(/^www\./, "") + u.pathname).replace(/\/$/, "");
+  } catch {
+    return url;
+  }
 }
 
 export function DetalheItem({ item, hoje }: { item: Item; hoje: string }) {
@@ -133,7 +122,7 @@ export function DetalheItem({ item, hoje }: { item: Item; hoje: string }) {
     <main className="mx-auto max-w-xl pb-10 lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-10 lg:px-10 lg:py-10">
       {/* Foto de capa: topo da tela no celular, coluna fixa no computador */}
       <div className="relative lg:sticky lg:top-10 lg:self-start">
-        <Capa nome={item.capa} className="block h-[330px] w-full md:rounded-b-[28px] lg:aspect-[4/3] lg:h-auto lg:rounded-[28px]" />
+        <CapaItem item={item} className="block h-[330px] w-full md:rounded-b-[28px] lg:aspect-[4/3] lg:h-auto lg:rounded-[28px]" />
         <div className="absolute inset-x-[18px] top-[22px] flex items-center justify-between">
           <Link
             href="/"
@@ -158,9 +147,14 @@ export function DetalheItem({ item, hoje }: { item: Item; hoje: string }) {
 
       <div className="relative -mt-7 flex flex-col gap-6 rounded-t-[28px] bg-bg px-5 pt-6 lg:mt-0 lg:rounded-none lg:px-0 lg:pt-2">
         <header className="flex flex-col gap-1.5">
-          <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-eyebrow">
-            {[nomeTipo[item.tipo], item.categoria].filter(Boolean).join(" · ")}
-          </span>
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-eyebrow">
+              {[nomeTipo[item.tipo], item.categoria].filter(Boolean).join(" · ")}
+            </span>
+            <Link href={`/item/${item.id}/editar`} className="-my-2 flex min-h-10 items-center px-1 text-sm font-bold no-underline">
+              Editar
+            </Link>
+          </div>
           <h1 className="font-display text-[32px] leading-[1.05] text-balance lg:text-5xl">{item.titulo}</h1>
           {subtitulo && <span className="text-sm text-ink-2">{subtitulo}</span>}
           {item.tipo === "viagem" && q && <span className="text-sm text-ink-2">{q}</span>}
@@ -185,9 +179,27 @@ export function DetalheItem({ item, hoje }: { item: Item; hoje: string }) {
           </Secao>
         )}
 
-        {item.fotos && item.fotos.length > 0 && <Fotos fotos={item.fotos} />}
+        {item.links.length > 0 && (
+          <Secao titulo="Links">
+            <ul className="flex flex-col gap-2">
+              {item.links.map((url) => (
+                <li key={url}>
+                  <a
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex min-h-12 items-center rounded-2xl bg-surface px-4 font-semibold no-underline shadow-soft"
+                  >
+                    <span className="truncate">{linkCurto(url)}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </Secao>
+        )}
 
         <div className="flex gap-2.5">
+          {item.coordenadas && (
           <Link
             href={`/mapa?item=${item.id}`}
             className="flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-full border-[1.5px] border-line font-bold text-ink no-underline hover:bg-surface"
@@ -198,6 +210,7 @@ export function DetalheItem({ item, hoje }: { item: Item; hoje: string }) {
             </svg>
             Mapa
           </Link>
+          )}
           <button type="button" className="min-h-[52px] flex-[1.4] rounded-full bg-primary font-bold text-on-primary">
             {acaoPrincipal[item.status]}
           </button>

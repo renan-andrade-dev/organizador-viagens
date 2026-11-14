@@ -4,7 +4,7 @@ import type { Map as MapaLib, Marker } from "maplibre-gl";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Item } from "@/lib/types";
-import { Capa } from "../capa";
+import { CapaItem } from "../capa-item";
 
 type Lib = typeof import("maplibre-gl");
 
@@ -35,7 +35,7 @@ export function Pin({
 
   const viagem = item.tipo === "viagem";
   const feito = item.status === "feito";
-  const fotos = item.fotos?.length ?? 0;
+  const fotos = item.totalFotos;
 
   return createPortal(
     <button
@@ -52,8 +52,8 @@ export function Pin({
           viagem ? "" : `ring-2 ${anelTipo[item.tipo]}`
         } ${selecionado ? "outline-2 outline-offset-2 outline-link" : ""}`}
       >
-        <Capa
-          nome={item.capa}
+        <CapaItem
+          item={item}
           className={`block rounded-[8px] ${viagem ? "h-9 w-[42px]" : "h-7 w-8"} ${feito ? "" : "opacity-80"}`}
         />
       </span>

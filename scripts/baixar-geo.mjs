@@ -2,6 +2,7 @@
 //   node scripts/baixar-geo.mjs
 // Fontes: IBGE (malhas do Brasil e de SP) e Natural Earth via world-atlas (países).
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import countries from "i18n-iso-countries";
 import { feature } from "topojson-client";
 
 const IBGE = "https://servicodados.ibge.gov.br/api";
@@ -55,7 +56,8 @@ for (const f of mundo.features) {
   const g = f.geometry;
   if (g.type === "MultiPolygon") g.coordinates = g.coordinates.filter((p) => !p.some(cruzaLinhaDeData));
   if (g.type === "Polygon" && g.coordinates.some(cruzaLinhaDeData)) g.coordinates = [];
-  f.properties = { id: f.id, nome: f.properties.name };
+  // iso2: sigla do país (BR, AR, PT), a mesma que o banco guarda em itens.pais
+  f.properties = { id: f.id, iso2: countries.numericToAlpha2(f.id) ?? "", nome: f.properties.name };
 }
 mundo.features = mundo.features.filter((f) => f.geometry.coordinates.length > 0);
 await salvar("mundo.json", mundo);

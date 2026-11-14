@@ -1,7 +1,8 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { BotaoSair } from "@/components/botao-sair";
-import { IconRoleta } from "@/components/icons";
+import Link from "next/link";
+import { IconMais, IconRoleta } from "@/components/icons";
 import { LinhaDoTempo } from "@/components/linha-do-tempo";
 import { AppShell } from "@/components/navegacao";
 import { MapaPrevia, UltimosFeitos } from "@/components/painel-lateral";
@@ -9,13 +10,13 @@ import { ProximaViagem, SemProximaViagem } from "@/components/proxima-viagem";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { dataPorExtenso, hojeSP } from "@/lib/datas";
 import { membroAtual } from "@/lib/membro";
-import { itens } from "@/lib/sample-data";
+import { listarItens } from "@/lib/dados";
 
 async function Inicio() {
   // A tela depende da data de hoje (contagem regressiva), então renderiza a cada acesso.
   await connection();
   const hoje = hojeSP();
-  const membro = await membroAtual();
+  const [membro, itens] = await Promise.all([membroAtual(), listarItens()]);
 
   const proxima = itens
     .filter((i) => i.tipo === "viagem" && i.status === "planejado" && i.dataInicio && (i.dataFim ?? i.dataInicio) >= hoje)
@@ -46,17 +47,44 @@ async function Inicio() {
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-8 lg:px-5">
         <div className="flex flex-col gap-5 lg:[&>*]:mx-0 lg:[&>section]:px-0">
-          {proxima ? <ProximaViagem viagem={proxima} hoje={hoje} /> : <SemProximaViagem />}
-          <LinhaDoTempo itens={itens} />
+          {itens.length === 0 ? (
+            <DiarioEmBranco nome={membro.nome} />
+          ) : (
+            <>
+              {proxima ? <ProximaViagem viagem={proxima} hoje={hoje} /> : <SemProximaViagem />}
+              <LinhaDoTempo itens={itens} />
+            </>
+          )}
         </div>
 
         {/* No computador, o que no celular fica em outras abas aparece ao lado */}
         <aside className="hidden flex-col gap-5 lg:flex">
-          <MapaPrevia />
+          <MapaPrevia itens={itens} />
           <UltimosFeitos itens={itens} />
         </aside>
       </div>
     </>
+  );
+}
+
+/** Primeiro acesso: nada cadastrado ainda */
+function DiarioEmBranco({ nome }: { nome: string }) {
+  return (
+    <section className="mx-5 flex flex-col items-start gap-3 rounded-[26px] bg-surface p-6 shadow-card">
+      <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-eyebrow">Nosso diário</span>
+      <p className="font-display text-[26px] leading-tight text-balance">A primeira página ainda está em branco.</p>
+      <p className="text-ink-2">
+        Adicione uma viagem que já fizeram, um restaurante que querem conhecer ou aquele show que está chegando.
+      </p>
+      <Link
+        href="/novo"
+        className="mt-2 flex min-h-12 items-center gap-2 rounded-full bg-primary px-5 font-bold text-on-primary no-underline"
+      >
+        <IconMais size={20} />
+        Adicionar o primeiro
+      </Link>
+      <p className="font-hand text-2xl text-ink-2">bora, {nome.toLowerCase()}!</p>
+    </section>
   );
 }
 

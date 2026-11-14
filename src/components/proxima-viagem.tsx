@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { contagemRegressiva, periodo, valorCurto } from "@/lib/datas";
 import type { Item } from "@/lib/types";
-import { Capa } from "./capa";
+import { CapaItem } from "./capa-item";
 import { Numero } from "./numero";
 
 export function ProximaViagem({ viagem, hoje }: { viagem: Item; hoje: string }) {
@@ -14,7 +14,7 @@ export function ProximaViagem({ viagem, hoje }: { viagem: Item; hoje: string }) 
       className="mx-5 block overflow-hidden rounded-[26px] bg-surface text-ink no-underline shadow-card transition-transform hover:-translate-y-0.5"
     >
       <div className="relative">
-        <Capa nome={viagem.capa} className="block aspect-[7/5] w-full lg:aspect-[16/7]" />
+        <CapaItem item={viagem} inicial={false} className="block aspect-[7/5] w-full lg:aspect-[16/7]" />
         <div className="absolute bottom-4 left-[18px] flex flex-col gap-0.5 text-white [text-shadow:0_2px_10px_rgba(0,0,0,0.35)]">
           <span className="text-[11px] font-bold uppercase tracking-[0.18em]">Próxima viagem</span>
           <h2 className="font-display text-[38px] leading-tight lg:text-5xl">{viagem.titulo}</h2>

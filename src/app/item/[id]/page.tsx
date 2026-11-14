@@ -4,14 +4,14 @@ import { Suspense } from "react";
 import { DetalheItem } from "@/components/detalhe-item";
 import { AppShell } from "@/components/navegacao";
 import { hojeSP } from "@/lib/datas";
-import { itens } from "@/lib/sample-data";
+import { buscarItem } from "@/lib/dados";
 
 async function Conteudo({ params }: { params: PageProps<"/item/[id]">["params"] }) {
   const { id } = await params;
   // Contagem regressiva depende da data de hoje
   await connection();
 
-  const item = itens.find((i) => i.id === id);
+  const item = await buscarItem(id);
   if (!item) notFound();
 
   return <DetalheItem item={item} hoje={hojeSP()} />;

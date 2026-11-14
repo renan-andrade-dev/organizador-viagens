@@ -6,9 +6,9 @@ import Link from "next/link";
 import { useTheme } from "next-themes";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { mesCurto, valorCurto } from "@/lib/datas";
-import { arco, CASA, codigoPais, itensDaVisao, visaoDoItem, visoes, type Visao } from "@/lib/mapa";
+import { arco, CASA, itensDaVisao, visaoDoItem, visoes, type Visao } from "@/lib/mapa";
 import type { Item, ItemStatus } from "@/lib/types";
-import { Capa } from "../capa";
+import { CapaItem } from "../capa-item";
 import { aplicarCores, estiloBase, lerCores } from "./estilo";
 import { Pin } from "./pin";
 
@@ -59,7 +59,7 @@ function Cartao({
   aoSelecionar: (id: string) => void;
   refItem: (el: HTMLLIElement | null) => void;
 }) {
-  const fotos = item.fotos?.length ?? 0;
+  const fotos = item.totalFotos;
   const gasto = item.gastoReal ?? item.custoEstimado;
   const info = [fotos > 0 && `${fotos} fotos`, gasto !== undefined && gasto > 0 && `R$ ${valorCurto(gasto)}`]
     .filter(Boolean)
@@ -78,7 +78,7 @@ function Cartao({
           aria-label={`Mostrar ${item.titulo} no mapa`}
           className="flex min-w-0 flex-1 items-center gap-3 text-left"
         >
-          <Capa nome={item.capa} className="size-[68px] flex-none rounded-2xl" />
+          <CapaItem item={item} className="size-[68px] flex-none rounded-2xl" />
           <span className="flex min-w-0 flex-col gap-0.5">
             <span className="truncate text-[11px] font-bold uppercase tracking-[0.14em] text-eyebrow">
               {[nomeStatus[item.status], quando(item)].filter(Boolean).join(" · ")}
@@ -115,7 +115,7 @@ export function MapaInterativo({ itens, itemInicial }: { itens: Item[]; itemInic
     const feitos = itens.filter((i) => i.status === "feito");
     return {
       estados: [...new Set(feitos.map((i) => i.uf).filter((uf): uf is string => !!uf))],
-      paises: [...new Set(feitos.map((i) => codigoPais[i.pais]).filter(Boolean))],
+      paises: [...new Set(feitos.map((i) => i.pais))],
     };
   }, [itens]);
 
