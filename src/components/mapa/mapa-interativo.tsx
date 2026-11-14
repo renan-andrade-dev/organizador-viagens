@@ -26,7 +26,7 @@ const nomeStatus: Record<ItemStatus, string> = {
   quero_ir: "Quero ir",
   planejado: "Planejado",
   feito: "Feito",
-  descartado: "Descartado",
+  descartado: "Deixamos pra lá",
 };
 
 // Zoom ao focar um item: no estado de SP os rolês ficam todos na capital, então aproxima mais

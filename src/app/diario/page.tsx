@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { CapaItem } from "@/components/capa-item";
 import { AppShell } from "@/components/navegacao";
-import { pessoas } from "@/lib/casal";
+import { opinou, pessoas, podeVer } from "@/lib/casal";
 import { listarItens } from "@/lib/dados";
 import { mesCurto, nota, periodo } from "@/lib/datas";
 import { membroAtual } from "@/lib/membro";
@@ -16,9 +16,9 @@ export const metadata: Metadata = { title: "Diário · Renan & Ingrid" };
 /** Itens feitos sem data vão para o fim, num grupo próprio */
 const ano = (item: Item) => item.dataInicio?.slice(0, 4) ?? "Sem data";
 
-function Entrada({ item }: { item: Item }) {
+function Entrada({ item, eu }: { item: Item; eu: Pessoa }) {
   const quando = item.dataInicio ? periodo(item.dataInicio, item.dataFim) : undefined;
-  const escreveram = pessoas.filter((p) => item.impressoes?.[p.id] || item.avaliacoes?.[p.id] !== undefined);
+  const escreveram = pessoas.filter((p) => opinou(item, p.id));
 
   return (
     <li>
@@ -42,7 +42,8 @@ function Entrada({ item }: { item: Item }) {
         ) : (
           <ul className="flex flex-col gap-2.5 border-t border-line pt-3">
             {escreveram.map((p) => {
-              const n = item.avaliacoes?.[p.id];
+              const visivel = podeVer(item, p.id, eu);
+              const n = visivel ? item.avaliacoes?.[p.id] : undefined;
               return (
                 <li key={p.id} className="grid grid-cols-[10px_minmax(0,1fr)] gap-2.5">
                   <span className={`mt-1.5 size-2.5 rounded-full ${p.cor}`} />
@@ -51,8 +52,12 @@ function Entrada({ item }: { item: Item }) {
                       {p.nome}
                       {n !== undefined && <span className="ml-1.5 text-accent-text">★ {nota(n)}</span>}
                     </span>
-                    {item.impressoes?.[p.id] && (
-                      <p className="line-clamp-4 whitespace-pre-line leading-relaxed">{item.impressoes[p.id]}</p>
+                    {!visivel ? (
+                      <p className="font-hand text-lg text-ink-2">já registrou; aparece depois do seu</p>
+                    ) : (
+                      item.impressoes?.[p.id] && (
+                        <p className="line-clamp-4 whitespace-pre-line leading-relaxed">{item.impressoes[p.id]}</p>
+                      )
                     )}
                   </div>
                 </li>
@@ -67,7 +72,7 @@ function Entrada({ item }: { item: Item }) {
 
 /** Feitos em que quem está logado ainda não deixou nem texto nem nota */
 function FaltaEscrever({ itens, eu }: { itens: Item[]; eu: Pessoa }) {
-  const faltam = itens.filter((i) => !i.impressoes?.[eu] && i.avaliacoes?.[eu] === undefined);
+  const faltam = itens.filter((i) => !opinou(i, eu));
   if (faltam.length === 0) return null;
 
   return (
@@ -127,7 +132,7 @@ async function Diario() {
             </h2>
             <ol className="flex flex-col gap-3">
               {doAno.map((item) => (
-                <Entrada key={item.id} item={item} />
+                <Entrada key={item.id} item={item} eu={membro.pessoa} />
               ))}
             </ol>
           </section>

@@ -5,9 +5,9 @@ import { IconConta, IconMais } from "@/components/icons";
 import { LinhaDoTempo } from "@/components/linha-do-tempo";
 import { AppShell } from "@/components/navegacao";
 import { MapaPrevia, UltimosFeitos } from "@/components/painel-lateral";
-import { ProximaViagem, SemProximaViagem } from "@/components/proxima-viagem";
+import { ProximoCompromisso, SemProximoCompromisso, Sugestao } from "@/components/proxima-viagem";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { dataPorExtenso, hojeSP } from "@/lib/datas";
+import { dataPorExtenso, hojeSP, sortear } from "@/lib/datas";
 import { membroAtual } from "@/lib/membro";
 import { listarItens } from "@/lib/dados";
 
@@ -17,9 +17,11 @@ async function Inicio() {
   const hoje = hojeSP();
   const [membro, itens] = await Promise.all([membroAtual(), listarItens()]);
 
-  const proxima = itens
-    .filter((i) => i.tipo === "viagem" && i.status === "planejado" && i.dataInicio && (i.dataFim ?? i.dataInicio) >= hoje)
+  // Próximo compromisso marcado, de qualquer tipo (viagem em andamento também conta)
+  const proximo = itens
+    .filter((i) => i.status === "planejado" && i.dataInicio && (i.dataFim ?? i.dataInicio) >= hoje)
     .sort((a, b) => a.dataInicio!.localeCompare(b.dataInicio!))[0];
+  const sugestao = sortear(itens.filter((i) => i.status === "quero_ir"));
 
   return (
     <>
@@ -47,7 +49,8 @@ async function Inicio() {
             <DiarioEmBranco nome={membro.nome} />
           ) : (
             <>
-              {proxima ? <ProximaViagem viagem={proxima} hoje={hoje} /> : <SemProximaViagem />}
+              {proximo ? <ProximoCompromisso item={proximo} hoje={hoje} /> : <SemProximoCompromisso />}
+              {sugestao && <Sugestao item={sugestao} />}
               <LinhaDoTempo itens={itens} />
             </>
           )}

@@ -6,6 +6,11 @@ export function hojeSP(agora = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: FUSO }).format(agora);
 }
 
+/** Um elemento ao acaso (usar só em páginas renderizadas a cada acesso) */
+export function sortear<T>(lista: T[]): T | undefined {
+  return lista[Math.floor(Math.random() * lista.length)];
+}
+
 /** Dias inteiros entre duas datas AAAA-MM-DD */
 export function diasEntre(de: string, ate: string): number {
   return Math.round((Date.parse(ate) - Date.parse(de)) / DIA_MS);

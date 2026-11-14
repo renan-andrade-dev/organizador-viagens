@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { pessoas } from "@/lib/casal";
+import { ideiaDe, opinou, pessoas, podeVer } from "@/lib/casal";
 import { contagemRegressiva, diasEntre, mesCurto, nota, periodo, preco, valorCurto } from "@/lib/datas";
 import { nomeTipo } from "@/lib/tipos";
 import type { Item, ItemStatus, Pessoa } from "@/lib/types";
@@ -13,7 +13,7 @@ const nomeStatus: Record<ItemStatus, string> = {
   quero_ir: "Quero ir",
   planejado: "Planejado",
   feito: "Feito",
-  descartado: "Descartado",
+  descartado: "Deixamos pra lá",
 };
 
 function quando(item: Item): string | undefined {
@@ -22,14 +22,15 @@ function quando(item: Item): string | undefined {
 }
 
 /** Os 2 ou 3 números de destaque mudam conforme o tipo e o status */
-function numeros(item: Item, hoje: string) {
+function numeros(item: Item, hoje: string, eu: Pessoa) {
   const lista: { valor: string; rotulo: string; destaque?: boolean }[] = [];
   const gasto = item.gastoReal ?? item.custoEstimado;
 
   if (item.status === "feito") {
     for (const p of pessoas) {
       const n = item.avaliacoes?.[p.id];
-      if (n !== undefined) lista.push({ valor: nota(n), rotulo: p.nome, destaque: true });
+      // A nota do outro só aparece depois que eu der a minha
+      if (n !== undefined && podeVer(item, p.id, eu)) lista.push({ valor: nota(n), rotulo: p.nome, destaque: true });
     }
     if (item.tipo === "viagem" && item.dataInicio && item.dataFim) {
       lista.push({ valor: String(diasEntre(item.dataInicio, item.dataFim) + 1), rotulo: "dias" });
@@ -72,8 +73,9 @@ function Impressoes({ item, eu }: { item: Item; eu: Pessoa }) {
     <Secao titulo={item.tipo === "viagem" ? "O que achamos" : item.tipo === "esporte" ? "Como foi" : "Diário"}>
       <ol className="flex flex-col">
         {pessoas.map((p, i) => {
-          const texto = item.impressoes?.[p.id];
-          const n = item.avaliacoes?.[p.id];
+          const visivel = podeVer(item, p.id, eu);
+          const texto = visivel ? item.impressoes?.[p.id] : undefined;
+          const n = visivel ? item.avaliacoes?.[p.id] : undefined;
           return (
             <li key={p.id} className="grid grid-cols-[18px_minmax(0,1fr)] gap-2.5">
               <div className="flex flex-col items-center">
@@ -97,7 +99,9 @@ function Impressoes({ item, eu }: { item: Item; eu: Pessoa }) {
                   />
                 ) : texto ? (
                   <p className="whitespace-pre-line text-base leading-relaxed">{texto}</p>
-                ) : (
+                ) : !visivel && opinou(item, p.id) ? (
+                  <p className="font-hand text-xl text-ink-2">{p.nome} já registrou. Aparece depois que você deixar o seu.</p>
+                ) : n !== undefined ? null : (
                   <p className="font-hand text-xl text-ink-2">{p.nome} ainda não escreveu</p>
                 )}
               </div>
@@ -121,10 +125,10 @@ function linkCurto(url: string) {
 
 export function DetalheItem({ item, hoje, eu }: { item: Item; hoje: string; eu: Pessoa }) {
   const q = quando(item);
-  const subtitulo = [item.local, item.faixaPreco && "$".repeat(item.faixaPreco), item.tipo !== "viagem" && q]
+  const subtitulo = [item.local, item.faixaPreco && "$".repeat(item.faixaPreco), item.tipo !== "viagem" && q, ideiaDe(item.sugeridoPor)]
     .filter(Boolean)
     .join(" · ");
-  const lista = numeros(item, hoje);
+  const lista = numeros(item, hoje, eu);
   const mostrarImpressoes = item.status === "feito" || item.impressoes;
 
   return (

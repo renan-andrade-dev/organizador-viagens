@@ -104,11 +104,11 @@ function Opcoes<T extends string>({
   );
 }
 
-function quandoInicial(item?: Item, tipo?: ItemTipo): Quando {
+function quandoInicial(item?: Item): Quando {
   if (item?.dataInicio) return "data";
   if (item?.mesEstimado) return "mes";
   if (item) return "nenhum";
-  return tipo === "evento" ? "data" : "nenhum";
+  return "nenhum";
 }
 
 export function FormularioItem({
@@ -130,6 +130,8 @@ export function FormularioItem({
   const [titulo, setTitulo] = useState(item?.titulo ?? "");
   const [status, setStatus] = useState<ItemStatus>(item?.status ?? "quero_ir");
   const [quando, setQuando] = useState<Quando>(quandoInicial(item));
+  // Editando, os detalhes já vêm abertos; criando, só se pedir (ou se voltar erro)
+  const [detalhes, setDetalhes] = useState(Boolean(item));
   const [categoria, setCategoria] = useState(item?.categoria ?? "");
   const [faixa, setFaixa] = useState(item?.faixaPreco ? String(item.faixaPreco) : "");
 
@@ -146,7 +148,6 @@ export function FormularioItem({
 
   function escolherTipo(novo: ItemTipo) {
     setTipo(novo);
-    if (!item && novo === "evento" && quando === "nenhum") setQuando("data");
   }
 
   function pesquisar() {
@@ -175,9 +176,10 @@ export function FormularioItem({
   }
 
   const opcoesStatus = opcoesStatusDe(tipo).concat(
-    // Descartar só faz sentido para o que já existe
-    item ? [{ id: "descartado", nome: "Descartado" }] : [],
+    // "Deixar pra lá" só faz sentido para o que já existe
+    item ? [{ id: "descartado", nome: "Deixar pra lá" }] : [],
   );
+  const aberto = detalhes || Boolean(estado.erro);
 
   return (
     <form onSubmit={aoEnviar} className="flex flex-col gap-6">
@@ -222,6 +224,35 @@ export function FormularioItem({
             />
           </label>
 
+          {/* 3. Status */}
+          <Opcoes
+            nome="status"
+            rotulo="Status"
+            opcoes={opcoesStatus}
+            valor={status}
+            aoMudar={(v) => {
+              setStatus(v);
+              // Marcado ou feito pedem data: abre os detalhes
+              if (v === "planejado" || v === "feito") setDetalhes(true);
+            }}
+          />
+
+          {/* Cadastro rápido: tipo e nome bastam. O resto fica recolhido (mas continua no formulário). */}
+          {!aberto && (
+            <button
+              type="button"
+              onClick={() => setDetalhes(true)}
+              className="flex min-h-12 items-center justify-between rounded-2xl border-[1.5px] border-dashed border-line px-4 text-left hover:border-link"
+            >
+              <span className="flex flex-col">
+                <span className="font-bold">Mais detalhes</span>
+                <span className="text-[13px] text-ink-2">onde fica, quando, valor, link, anotações</span>
+              </span>
+              <span aria-hidden="true" className="text-xl text-ink-2">+</span>
+            </button>
+          )}
+
+          <div hidden={!aberto} className={aberto ? "flex flex-col gap-6" : undefined}>
           {/* 3. Onde */}
           <div className="flex flex-col gap-1.5">
             <Rotulo dica="para aparecer no mapa">Onde fica?</Rotulo>
@@ -308,9 +339,6 @@ export function FormularioItem({
             </label>
           </div>
 
-          {/* 4. Status */}
-          <Opcoes nome="status" rotulo="Status" opcoes={opcoesStatus} valor={status} aoMudar={setStatus} />
-
           {/* 5. Quando */}
           <div className="flex flex-col gap-3">
             <Opcoes
@@ -377,7 +405,7 @@ export function FormularioItem({
               name="custo_estimado"
               inputMode="decimal"
               defaultValue={item?.custoEstimado !== undefined ? item.custoEstimado.toLocaleString("pt-BR") : ""}
-              placeholder={tipo === "evento" ? "0 se for grátis" : "Ex.: 2.400"}
+              placeholder={tipo === "evento" ? "0 se for grátis" : tipo === "viagem" ? "Ex.: 2.400" : "Ex.: 150"}
               className={campo}
             />
           </label>
@@ -419,6 +447,7 @@ export function FormularioItem({
               className={`${campo} py-3 leading-relaxed`}
             />
           </label>
+          </div>
         </>
       )}
 
