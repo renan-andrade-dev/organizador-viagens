@@ -25,19 +25,19 @@ Pesquisem em inglês: aparece muito mais coisa. Salvem tudo numa pasta compartil
 
 ## 2. Cores
 - `travel color palette`  -- não gostaria de coisa muito vintage demais, quero cores reais, porém bonito e aesthetic
-- `warm earthy color palette`
-- `beach color palette`
-- `tropical color palette`
-- `pastel color palette`
-- `muted sage green palette`
-- `terracotta color palette`
+- `warm earthy color palette` -- nemm, muito vintage, sei la
+- `beach color palette` -- curti algumas
+- `tropical color palette` -- nhee
+- `pastel color palette` --baixei uma
+- `muted sage green palette` -- não sei se curto muito o verde
+- `terracotta color palette`  -- nem pensar
 
 ## 3. Tipografia
-- `editorial typography`
-- `serif typography design`
-- `handwritten font aesthetic`
-- `magazine typography layout`
-- `modern sans serif typography`
+- `editorial typography` --nada de muito interessante
+- `serif typography design` -- legalzin
+- `handwritten font aesthetic` -- mais ou menos
+- `magazine typography layout` -- não curti
+- `modern sans serif typography`  -- não curti
 
 ## 4. Telas de app
 - `travel app UI`
