@@ -8,12 +8,14 @@ import { MapaPrevia, UltimosFeitos } from "@/components/painel-lateral";
 import { ProximaViagem, SemProximaViagem } from "@/components/proxima-viagem";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { dataPorExtenso, hojeSP } from "@/lib/datas";
+import { membroAtual } from "@/lib/membro";
 import { itens } from "@/lib/sample-data";
 
 async function Inicio() {
   // A tela depende da data de hoje (contagem regressiva), então renderiza a cada acesso.
   await connection();
   const hoje = hojeSP();
+  const membro = await membroAtual();
 
   const proxima = itens
     .filter((i) => i.tipo === "viagem" && i.status === "planejado" && i.dataInicio && (i.dataFim ?? i.dataInicio) >= hoje)
@@ -31,7 +33,7 @@ async function Inicio() {
           </div>
         </div>
         <div className="flex items-end justify-between gap-3">
-          <h1 className="font-display text-[clamp(26px,7.6vw,30px)] leading-[1.1] text-balance lg:text-[40px]">Oi, Renan &amp; Ingrid</h1>
+          <h1 className="font-display text-[clamp(26px,7.6vw,30px)] leading-[1.1] text-balance lg:text-[40px]">Oi, {membro.nome}</h1>
           <button
             type="button"
             aria-label="Girar a roleta"
