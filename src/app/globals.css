@@ -21,6 +21,7 @@
   --dot-viagem: #0a9396;
   --dot-evento: #b5179e;
   --dot-role: #ee9b00;
+  --dot-esporte: #5f8a4a;
   --shadow: rgba(14, 42, 48, 0.1);
   --map-land: #ebe1d1;
   --map-neighbor: #f4ece1;
@@ -48,6 +49,7 @@
   --dot-viagem: #2ec4c6;
   --dot-evento: #e15bc5;
   --dot-role: #ee9b00;
+  --dot-esporte: #8fc474;
   --shadow: rgba(0, 0, 0, 0.4);
   --map-land: #1a2140;
   --map-neighbor: #121831;
@@ -74,6 +76,7 @@
   --color-dot-viagem: var(--dot-viagem);
   --color-dot-evento: var(--dot-evento);
   --color-dot-role: var(--dot-role);
+  --color-dot-esporte: var(--dot-esporte);
   --color-map-land: var(--map-land);
   --color-map-visited: var(--map-visited);
   --color-map-route: var(--map-route);

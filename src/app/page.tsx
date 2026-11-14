@@ -1,8 +1,7 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { BotaoSair } from "@/components/botao-sair";
 import Link from "next/link";
-import { IconMais } from "@/components/icons";
+import { IconConta, IconMais } from "@/components/icons";
 import { LinhaDoTempo } from "@/components/linha-do-tempo";
 import { AppShell } from "@/components/navegacao";
 import { MapaPrevia, UltimosFeitos } from "@/components/painel-lateral";
@@ -28,8 +27,14 @@ async function Inicio() {
         <div className="flex items-center justify-between">
           <span className="text-[13px] font-medium text-ink-2">{dataPorExtenso(hoje)}</span>
           <div className="flex items-center gap-1">
-            {/* No computador, "Sair" fica no menu lateral */}
-            <BotaoSair className="-my-2 size-11 justify-center lg:hidden" />
+            {/* No computador, "Conta" e "Sair" ficam no menu lateral */}
+            <Link
+              href="/conta"
+              aria-label="Minha conta"
+              className="-my-2 flex size-11 items-center justify-center rounded-full text-ink-2 transition-colors hover:text-ink lg:hidden"
+            >
+              <IconConta size={20} />
+            </Link>
             <ThemeToggle />
           </div>
         </div>

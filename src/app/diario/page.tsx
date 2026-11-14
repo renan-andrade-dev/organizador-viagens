@@ -7,11 +7,11 @@ import { pessoas } from "@/lib/casal";
 import { listarItens } from "@/lib/dados";
 import { mesCurto, nota, periodo } from "@/lib/datas";
 import { membroAtual } from "@/lib/membro";
-import type { Item, ItemTipo, Pessoa } from "@/lib/types";
+import { nomeTipo } from "@/lib/tipos";
+import type { Item, Pessoa } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Diário · Renan & Ingrid" };
 
-const nomeTipo: Record<ItemTipo, string> = { viagem: "Viagem", role: "Rolê", evento: "Evento" };
 
 /** Itens feitos sem data vão para o fim, num grupo próprio */
 const ano = (item: Item) => item.dataInicio?.slice(0, 4) ?? "Sem data";

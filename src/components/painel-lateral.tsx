@@ -69,7 +69,8 @@ export function MapaPrevia({ itens }: { itens: Item[] }) {
         role="img"
         aria-label={`Mapa do Brasil com ${visitados.size} ${visitados.size === 1 ? "estado visitado" : "estados visitados"}`}
       >
-        <g className="fill-map-land stroke-surface" strokeWidth="0.8">
+        {/* No escuro, a cor de terra do mapa quase some sobre o cartão: aqui os estados ficam um tom acima */}
+        <g className="fill-map-land stroke-surface dark:fill-line" strokeWidth="0.8">
           {estados.map((e) => (
             <path key={e.uf} d={e.d} className={visitados.has(e.uf) ? "fill-map-visited [filter:drop-shadow(0_0_5px_var(--map-glow))]" : undefined} />
           ))}

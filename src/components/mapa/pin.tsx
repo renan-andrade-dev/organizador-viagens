@@ -8,7 +8,7 @@ import { CapaItem } from "../capa-item";
 
 type Lib = typeof import("maplibre-gl");
 
-const anelTipo = { viagem: "", role: "ring-dot-role", evento: "ring-dot-evento" } as const;
+const anelTipo = { viagem: "", role: "ring-dot-role", evento: "ring-dot-evento", esporte: "ring-dot-esporte" } as const;
 
 /** Pin com foto: um marcador do MapLibre cujo conteúdo é desenhado pelo React */
 export function Pin({

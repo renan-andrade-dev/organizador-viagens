@@ -13,26 +13,38 @@ const tipos: { id: ItemTipo; nome: string; exemplo: string; cor: string }[] = [
   { id: "viagem", nome: "Viagem", exemplo: "praia, cidade, país", cor: "bg-dot-viagem" },
   { id: "role", nome: "Rolê", exemplo: "restaurante, bar, parque", cor: "bg-dot-role" },
   { id: "evento", nome: "Evento", exemplo: "show, peça, exposição", cor: "bg-dot-evento" },
+  { id: "esporte", nome: "Esporte", exemplo: "corrida, tênis, natação", cor: "bg-dot-esporte" },
 ];
 
-const opcoesStatusBase: { id: ItemStatus; nome: string }[] = [
-  { id: "quero_ir", nome: "Quero ir" },
-  { id: "planejado", nome: "Planejado" },
-  { id: "feito", nome: "Já fomos" },
-];
+// No esporte, "ir" não combina: os rótulos mudam, o status gravado é o mesmo
+const opcoesStatusDe = (tipo: ItemTipo | ""): { id: ItemStatus; nome: string }[] =>
+  tipo === "esporte"
+    ? [
+        { id: "quero_ir", nome: "Queremos" },
+        { id: "planejado", nome: "Marcado" },
+        { id: "feito", nome: "Já fizemos" },
+      ]
+    : [
+        { id: "quero_ir", nome: "Quero ir" },
+        { id: "planejado", nome: "Planejado" },
+        { id: "feito", nome: "Já fomos" },
+      ];
 
 const exemplosTitulo: Record<ItemTipo, string> = {
   viagem: "Ex.: Chapada Diamantina",
   role: "Ex.: Bar do Juarez",
   evento: "Ex.: Show do Djavan",
+  esporte: "Ex.: Jogar tênis",
 };
 
 const categorias = ["Restaurante", "Bar", "Café", "Parque", "Mirante", "Trilha", "Museu", "Outro"];
+const modalidades = ["Corrida", "Caminhada", "Tênis", "Natação", "Academia", "Bike", "Dança", "Outro"];
 
 const rotuloValor: Record<ItemTipo, string> = {
   viagem: "Orçamento (R$)",
   role: "Quanto custa, mais ou menos (R$)",
   evento: "Ingresso (R$)",
+  esporte: "Quanto custa, por mês ou por aula (R$)",
 };
 
 const campo =
@@ -162,7 +174,7 @@ export function FormularioItem({
     iniciar(() => enviar(fd));
   }
 
-  const opcoesStatus = opcoesStatusBase.concat(
+  const opcoesStatus = opcoesStatusDe(tipo).concat(
     // Descartar só faz sentido para o que já existe
     item ? [{ id: "descartado", nome: "Descartado" }] : [],
   );
@@ -173,14 +185,14 @@ export function FormularioItem({
       <fieldset className="flex flex-col">
         <legend className="mb-2.5 text-sm font-semibold text-ink-2">O que é?</legend>
         <input type="hidden" name="tipo" value={tipo} />
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {tipos.map((t) => (
             <button
               key={t.id}
               type="button"
               aria-pressed={t.id === tipo}
               onClick={() => escolherTipo(t.id)}
-              className={`flex min-h-24 flex-col items-start justify-between gap-2 rounded-[20px] border-[1.5px] p-3 text-left transition-colors ${
+              className={`flex min-h-[88px] flex-col items-start justify-between gap-2 rounded-[20px] border-[1.5px] p-3 text-left transition-colors ${
                 t.id === tipo ? "border-link bg-surface shadow-card" : "border-line hover:bg-surface"
               }`}
             >
@@ -289,7 +301,7 @@ export function FormularioItem({
                 name="local"
                 value={local}
                 onChange={(e) => setLocal(e.target.value)}
-                placeholder={tipo === "viagem" ? "Ex.: Lençóis, BA" : "Ex.: Pinheiros"}
+                placeholder={tipo === "viagem" ? "Ex.: Lençóis, BA" : tipo === "esporte" ? "Ex.: Parque Villa-Lobos" : "Ex.: Pinheiros"}
                 maxLength={120}
                 className={campo}
               />
@@ -326,6 +338,17 @@ export function FormularioItem({
           </div>
 
           {/* 6. Rolê: categoria e preço */}
+          {tipo === "esporte" && (
+            <Opcoes
+              nome="categoria"
+              rotulo="Modalidade"
+              pequenas
+              valor={categoria}
+              aoMudar={(v) => setCategoria(v === categoria ? "" : v)}
+              opcoes={modalidades.map((c) => ({ id: c, nome: c }))}
+            />
+          )}
+
           {tipo === "role" && (
             <>
               <Opcoes
@@ -381,7 +404,7 @@ export function FormularioItem({
               autoCapitalize="none"
               autoCorrect="off"
               defaultValue={item?.links[0]}
-              placeholder={tipo === "evento" ? "Onde comprar o ingresso" : "Instagram, site, Google Maps"}
+              placeholder={tipo === "evento" ? "Onde comprar o ingresso" : tipo === "esporte" ? "Site da escola, academia ou quadra" : "Instagram, site, Google Maps"}
               className={campo}
             />
           </label>

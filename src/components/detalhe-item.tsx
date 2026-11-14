@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { pessoas } from "@/lib/casal";
 import { contagemRegressiva, diasEntre, mesCurto, nota, periodo, preco, valorCurto } from "@/lib/datas";
-import type { Item, ItemStatus, ItemTipo, Pessoa } from "@/lib/types";
+import { nomeTipo } from "@/lib/tipos";
+import type { Item, ItemStatus, Pessoa } from "@/lib/types";
 import { AcaoStatus } from "./acao-status";
 import { CapaItem } from "./capa-item";
 import { MinhaOpiniao } from "./minha-opiniao";
 import { Numero } from "./numero";
 
-const nomeTipo: Record<ItemTipo, string> = { viagem: "Viagem", role: "Rolê", evento: "Evento" };
 
 const nomeStatus: Record<ItemStatus, string> = {
   quero_ir: "Quero ir",
@@ -69,7 +69,7 @@ function Secao({ titulo, extra, children }: { titulo: string; extra?: React.Reac
 function Impressoes({ item, eu }: { item: Item; eu: Pessoa }) {
   const comNota = item.tipo === "role";
   return (
-    <Secao titulo={item.tipo === "viagem" ? "O que achamos" : "Diário"}>
+    <Secao titulo={item.tipo === "viagem" ? "O que achamos" : item.tipo === "esporte" ? "Como foi" : "Diário"}>
       <ol className="flex flex-col">
         {pessoas.map((p, i) => {
           const texto = item.impressoes?.[p.id];

@@ -17,6 +17,11 @@ const paletas: Record<ItemTipo, [string, string][]> = {
     ["#B5179E", "#7209B7"],
     ["#F72585", "#B5179E"],
   ],
+  esporte: [
+    ["#95C17B", "#4F7A3A"],
+    ["#B5D99C", "#5F8A4A"],
+    ["#74C69D", "#2D6A4F"],
+  ],
 };
 
 const desenho: Record<ItemTipo, React.ReactNode> = {
@@ -42,6 +47,14 @@ const desenho: Record<ItemTipo, React.ReactNode> = {
       <path d="M60 175 l6 18 18 6 -18 6 -6 18 -6 -18 -18 -6 18 -6z" />
       <circle cx="310" cy="190" r="6" />
       <circle cx="95" cy="60" r="4" />
+    </g>
+  ),
+  // Raias, como pista de corrida ou piscina
+  esporte: (
+    <g fill="none" stroke="#fff" strokeOpacity="0.3" strokeWidth="5" strokeLinecap="round">
+      <path d="M-20 200 Q175 110 370 200" />
+      <path d="M-20 235 Q175 145 370 235" />
+      <path d="M-20 270 Q175 180 370 270" />
     </g>
   ),
 };

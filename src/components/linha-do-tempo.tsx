@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { mesCurto, preco } from "@/lib/datas";
+import { nomeTipo } from "@/lib/tipos";
 import type { Item, ItemStatus, ItemTipo } from "@/lib/types";
 import { CapaItem } from "./capa-item";
 
@@ -12,12 +13,14 @@ const abas: { status: ItemStatus; label: string; vazio: string }[] = [
   { status: "feito", label: "Feitos", vazio: "Ainda não tem nada feito por aqui." },
 ];
 
-const nomeTipo: Record<ItemTipo, string> = { viagem: "Viagem", role: "Rolê", evento: "Evento" };
+const vazioDescartados = "Nada descartado.";
+
 
 const corTipo: Record<ItemTipo, string> = {
   viagem: "bg-dot-viagem border-dot-viagem",
   role: "bg-dot-role border-dot-role",
   evento: "bg-dot-evento border-dot-evento",
+  esporte: "bg-dot-esporte border-dot-esporte",
 };
 
 function chaveData(item: Item) {
@@ -58,7 +61,8 @@ function Linha({ item, ultima }: { item: Item; ultima: boolean }) {
 
 export function LinhaDoTempo({ itens }: { itens: Item[] }) {
   const [aba, setAba] = useState<ItemStatus>("planejado");
-  const atual = abas.find((a) => a.status === aba)!;
+  const atual = abas.find((a) => a.status === aba);
+  const descartados = itens.filter((i) => i.status === "descartado").length;
 
   const lista = itens
     .filter((i) => i.status === aba)
@@ -87,9 +91,9 @@ export function LinhaDoTempo({ itens }: { itens: Item[] }) {
         ))}
       </div>
 
-      <div role="tabpanel" id="painel-linha-do-tempo" aria-labelledby={`aba-${aba}`}>
+      <div role="tabpanel" id="painel-linha-do-tempo" aria-labelledby={atual ? `aba-${aba}` : undefined} aria-label={atual ? undefined : "Descartados"}>
         {lista.length === 0 ? (
-          <p className="py-6 text-center text-ink-2">{atual.vazio}</p>
+          <p className="py-6 text-center text-ink-2">{atual?.vazio ?? vazioDescartados}</p>
         ) : (
           <ol className="flex flex-col">
             {lista.map((item, i) => (
@@ -98,6 +102,18 @@ export function LinhaDoTempo({ itens }: { itens: Item[] }) {
           </ol>
         )}
       </div>
+
+      {/* Descartados não têm aba: ficam num atalho discreto, só quando existem */}
+      {(descartados > 0 || aba === "descartado") && (
+        <button
+          type="button"
+          aria-pressed={aba === "descartado"}
+          onClick={() => setAba(aba === "descartado" ? "planejado" : "descartado")}
+          className="min-h-10 self-center rounded-full px-4 text-sm font-semibold text-ink-2 hover:text-ink"
+        >
+          {aba === "descartado" ? "Voltar pra lista" : `Ver descartados (${descartados})`}
+        </button>
+      )}
     </section>
   );
 }

@@ -7,7 +7,7 @@ import type { ItemStatus, ItemTipo } from "./types";
 
 export type EstadoFormulario = { erro?: string; ok?: boolean };
 
-const TIPOS: ItemTipo[] = ["viagem", "role", "evento"];
+const TIPOS: ItemTipo[] = ["viagem", "role", "evento", "esporte"];
 const STATUS: ItemStatus[] = ["quero_ir", "planejado", "feito", "descartado"];
 
 function texto(fd: FormData, nome: string) {
@@ -96,7 +96,7 @@ function lerFormulario(fd: FormData) {
       mes_estimado: mesEstimado,
       custo_estimado: custo,
       gasto_real: gasto,
-      categoria: tipo === "role" ? texto(fd, "categoria") || null : null,
+      categoria: tipo === "role" || tipo === "esporte" ? texto(fd, "categoria") || null : null,
       faixa_preco: tipo === "role" && faixa >= 1 && faixa <= 4 ? faixa : null,
       notas: texto(fd, "notas") || null,
       links: url ? [url] : [],

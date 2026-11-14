@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { BotaoSair } from "./botao-sair";
-import { IconDiario, IconFotos, IconInicio, IconMais, IconMapa } from "./icons";
+import { IconConta, IconDiario, IconFotos, IconInicio, IconMais, IconMapa } from "./icons";
 
 export type Aba = "inicio" | "diario" | "mapa" | "fotos";
 
@@ -84,7 +84,16 @@ export function Sidebar({ ativa }: { ativa?: Aba }) {
         ))}
       </ul>
 
-      <BotaoSair rotulo className="mt-auto min-h-12 px-3 font-semibold" />
+      <div className="mt-auto flex flex-col gap-1">
+        <Link
+          href="/conta"
+          className="flex min-h-12 items-center gap-3 rounded-2xl px-3 font-semibold text-ink-2 no-underline transition-colors hover:bg-surface-2 hover:text-ink"
+        >
+          <IconConta size={20} />
+          Conta
+        </Link>
+        <BotaoSair rotulo className="min-h-12 px-3 font-semibold" />
+      </div>
     </nav>
   );
 }

@@ -1,4 +1,4 @@
-export type ItemTipo = "viagem" | "role" | "evento";
+export type ItemTipo = "viagem" | "role" | "evento" | "esporte";
 
 export type ItemStatus = "quero_ir" | "planejado" | "feito" | "descartado";
 
