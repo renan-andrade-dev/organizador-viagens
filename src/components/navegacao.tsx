@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BotaoSair } from "./botao-sair";
 import { IconDiario, IconFotos, IconInicio, IconMais, IconMapa } from "./icons";
 
 export type Aba = "inicio" | "diario" | "mapa" | "fotos";
@@ -82,6 +83,8 @@ export function Sidebar({ ativa }: { ativa?: Aba }) {
           </li>
         ))}
       </ul>
+
+      <BotaoSair rotulo className="mt-auto min-h-12 px-3 font-semibold" />
     </nav>
   );
 }

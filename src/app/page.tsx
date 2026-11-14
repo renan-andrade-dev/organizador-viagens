@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { BotaoSair } from "@/components/botao-sair";
 import { IconRoleta } from "@/components/icons";
 import { LinhaDoTempo } from "@/components/linha-do-tempo";
 import { AppShell } from "@/components/navegacao";
@@ -23,7 +24,11 @@ async function Inicio() {
       <header className="flex flex-col gap-1 px-5">
         <div className="flex items-center justify-between">
           <span className="text-[13px] font-medium text-ink-2">{dataPorExtenso(hoje)}</span>
-          <ThemeToggle />
+          <div className="flex items-center gap-1">
+            {/* No computador, "Sair" fica no menu lateral */}
+            <BotaoSair className="-my-2 size-11 justify-center lg:hidden" />
+            <ThemeToggle />
+          </div>
         </div>
         <div className="flex items-end justify-between gap-3">
           <h1 className="font-display text-[clamp(26px,7.6vw,30px)] leading-[1.1] text-balance lg:text-[40px]">Oi, Renan &amp; Ingrid</h1>
