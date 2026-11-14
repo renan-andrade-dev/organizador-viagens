@@ -1,4 +1,5 @@
 import "server-only";
+import { connection } from "next/server";
 import type { Item, ItemStatus, ItemTipo, Pessoa } from "./types";
 import { criarClienteServidor } from "./supabase/servidor";
 
@@ -71,6 +72,8 @@ function paraItem(l: Linha): Item {
 }
 
 export async function listarItens(): Promise<Item[]> {
+  // Dados do banco mudam a cada acesso (e o cliente do Supabase consulta o relógio): nunca pré-renderizar
+  await connection();
   const supabase = await criarClienteServidor();
   const { data, error } = await supabase.from("itens").select(CAMPOS).order("criado_em", { ascending: false });
   if (error) throw new Error(`Não deu para carregar os itens: ${error.message}`);
@@ -82,6 +85,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Um item pelo id; undefined se não existir (ou se o id nem tiver o formato certo) */
 export async function buscarItem(id: string): Promise<Item | undefined> {
   if (!UUID.test(id)) return undefined;
+  await connection();
   const supabase = await criarClienteServidor();
   const { data, error } = await supabase.from("itens").select(CAMPOS).eq("id", id).maybeSingle();
   if (error) throw new Error(`Não deu para carregar o item: ${error.message}`);

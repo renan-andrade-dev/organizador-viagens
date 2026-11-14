@@ -1,5 +1,6 @@
 import "server-only";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import type { Pessoa } from "./types";
 import { criarClienteServidor } from "./supabase/servidor";
 
@@ -10,6 +11,7 @@ export type Membro = { pessoa: Pessoa; nome: string };
  * (redirecionar daria um ciclo, porque o proxy devolve quem está logado de /entrar para a Início).
  */
 export async function membroAtual(): Promise<Membro> {
+  await connection();
   const supabase = await criarClienteServidor();
   const { data: sessao } = await supabase.auth.getClaims();
   const userId = sessao?.claims?.sub;

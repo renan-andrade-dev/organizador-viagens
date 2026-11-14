@@ -70,7 +70,8 @@ async function Inicio() {
 /** Primeiro acesso: nada cadastrado ainda */
 function DiarioEmBranco({ nome }: { nome: string }) {
   return (
-    <section className="mx-5 flex flex-col items-start gap-3 rounded-[26px] bg-surface p-6 shadow-card">
+    // div, e não section: no computador a coluna zera o recuo lateral das <section> (feito para a linha do tempo)
+    <div className="mx-5 flex flex-col items-start gap-3 rounded-[26px] bg-surface p-6 shadow-card lg:p-8">
       <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-eyebrow">Nosso diário</span>
       <p className="font-display text-[26px] leading-tight text-balance">A primeira página ainda está em branco.</p>
       <p className="text-ink-2">
@@ -84,7 +85,7 @@ function DiarioEmBranco({ nome }: { nome: string }) {
         Adicionar o primeiro
       </Link>
       <p className="font-hand text-2xl text-ink-2">bora, {nome.toLowerCase()}!</p>
-    </section>
+    </div>
   );
 }
 
