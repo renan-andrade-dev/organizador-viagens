@@ -4,7 +4,8 @@ import { criarClienteServidor } from "./supabase/servidor";
 
 // Leitura dos itens no Supabase. Quem garante que só o casal lê são as regras do banco (RLS).
 
-const CAMPOS = "*, opinioes(pessoa, nota, texto), mala_itens(pronto), fotos(count)";
+// "fotos!fotos_item_id_fkey": há duas ligações entre itens e fotos (fotos do item e a foto de capa); aqui são as fotos do item
+const CAMPOS = "*, opinioes(pessoa, nota, texto), mala_itens(pronto), fotos!fotos_item_id_fkey(count)";
 
 type Linha = {
   id: string;
