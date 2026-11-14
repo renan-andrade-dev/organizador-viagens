@@ -6,8 +6,20 @@ import "server-only";
 
 const CABECALHOS = { "User-Agent": "organizador-viagens/1.0 (https://github.com/renan-andrade-dev/organizador-viagens)" };
 
-/** Só imagens hospedadas na Wikimedia, em formato de foto */
-export const CAPA_EXTERNA_VALIDA = /^https:\/\/upload\.wikimedia\.org\/.+\.jpe?g$/i;
+/**
+ * Só imagens hospedadas na Wikimedia (hoje as miniaturas vêm de thumb.wikimedia.org; as originais,
+ * de upload.wikimedia.org), em formato de foto. Devolve o endereço limpo, sem os parâmetros de
+ * rastreio que a API acrescenta, ou undefined se não servir.
+ */
+function enderecoValido(endereco: string) {
+  try {
+    const url = new URL(endereco);
+    const daWikimedia = url.protocol === "https:" && /^[a-z]+\.wikimedia\.org$/.test(url.hostname);
+    return daWikimedia && /\.jpe?g$/i.test(url.pathname) ? url.origin + url.pathname : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 type Pagina = { index: number; title: string; fullurl?: string; thumbnail?: { source: string; width: number } };
 
@@ -29,10 +41,11 @@ async function procurar(busca: string) {
   if (!r.ok) return undefined;
   const paginas = Object.values(((await r.json()) as { query?: { pages?: Record<string, Pagina> } }).query?.pages ?? {});
   // Só os dois primeiros resultados: mais abaixo a busca já foge do assunto
-  const achada = paginas
-    .sort((a, b) => a.index - b.index)
-    .find((p) => p.thumbnail && p.thumbnail.width >= 500 && CAPA_EXTERNA_VALIDA.test(p.thumbnail.source));
-  return achada ? { url: achada.thumbnail!.source, credito: achada.fullurl } : undefined;
+  for (const pagina of paginas.sort((a, b) => a.index - b.index)) {
+    const endereco = pagina.thumbnail && pagina.thumbnail.width >= 500 ? enderecoValido(pagina.thumbnail.source) : undefined;
+    if (endereco) return { url: endereco, credito: pagina.fullurl };
+  }
+  return undefined;
 }
 
 /** "Trindade, RJ" → "Trindade" */

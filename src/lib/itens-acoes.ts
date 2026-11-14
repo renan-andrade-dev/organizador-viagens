@@ -115,16 +115,13 @@ export async function criarItem(_anterior: EstadoFormulario, fd: FormData): Prom
   const foto = lido.linha.tipo === "viagem" ? await fotoDoLugar(lido.linha.titulo, lido.linha.local) : undefined;
 
   const supabase = await criarClienteServidor();
-  const { data, error } = await supabase
-    .from("itens")
-    .insert({
-      ...lido.linha,
-      sugerido_por: membro.pessoa,
-      ...(foto && { capa_externa: foto.url, capa_externa_credito: foto.credito ?? null }),
-    })
-    .select("id")
-    .single();
-  if (error) return { erro: "Não deu para salvar agora. Tente de novo em instantes." };
+  const linha = { ...lido.linha, sugerido_por: membro.pessoa };
+  const inserir = (extra: object) => supabase.from("itens").insert({ ...linha, ...extra }).select("id").single();
+
+  let { data, error } = await inserir(foto ? { capa_externa: foto.url, capa_externa_credito: foto.credito ?? null } : {});
+  // A foto do lugar é um enfeite: se o banco recusar o endereço dela, o item é salvo sem foto
+  if (error && foto) ({ data, error } = await inserir({}));
+  if (error || !data) return { erro: "Não deu para salvar agora. Tente de novo em instantes." };
 
   redirect(`/item/${data.id}`);
 }
