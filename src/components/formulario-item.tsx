@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useState, useTransition } from "react";
 import { buscarLugares, type EstadoFormulario, type Lugar } from "@/lib/itens-acoes";
+import { CampoData, CampoMes } from "./calendario";
 import type { Item, ItemStatus, ItemTipo } from "@/lib/types";
 
 type Quando = "data" | "mes" | "nenhum";
@@ -312,22 +313,16 @@ export function FormularioItem({
               ]}
             />
             {quando === "data" && (
-              <div className="grid grid-cols-2 gap-2">
-                <label className={`flex flex-col gap-1.5 ${tipo === "viagem" ? "" : "col-span-2"}`}>
-                  <Rotulo>{tipo === "viagem" ? "Ida" : "Dia"}</Rotulo>
-                  <input type="date" name="data_inicio" defaultValue={item?.dataInicio} required className={campo} />
-                </label>
-                {tipo === "viagem" && (
-                  <label className="flex flex-col gap-1.5">
-                    <Rotulo>Volta</Rotulo>
-                    <input type="date" name="data_fim" defaultValue={item?.dataFim} className={campo} />
-                  </label>
-                )}
-              </div>
+              <CampoData
+                // Trocar de tipo recria o campo (viagem tem ida e volta; o resto, um dia só)
+                key={tipo === "viagem" ? "periodo" : "dia"}
+                nome="data_inicio"
+                nomeFim={tipo === "viagem" ? "data_fim" : undefined}
+                inicial={item?.dataInicio}
+                inicialFim={item?.dataFim}
+              />
             )}
-            {quando === "mes" && (
-              <input type="month" name="mes_estimado" defaultValue={item?.mesEstimado} required aria-label="Mês" className={campo} />
-            )}
+            {quando === "mes" && <CampoMes nome="mes_estimado" inicial={item?.mesEstimado} />}
           </div>
 
           {/* 6. Rolê: categoria e preço */}

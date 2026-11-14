@@ -65,7 +65,7 @@ export function LinhaDoTempo({ itens }: { itens: Item[] }) {
     .sort((a, b) => (aba === "feito" ? -1 : 1) * chaveData(a).localeCompare(chaveData(b)));
 
   return (
-    <section className="flex flex-col gap-3.5 px-5">
+    <section className="flex flex-col gap-3.5 px-5 lg:px-0">
       <div role="tablist" aria-label="Filtrar" className="flex gap-1.5 rounded-full bg-surface-2 p-1">
         {abas.map((a) => (
           <button

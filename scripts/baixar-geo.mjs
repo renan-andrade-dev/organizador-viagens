@@ -38,12 +38,13 @@ for (const f of ufs.features) {
 }
 await salvar("brasil-uf.json", ufs);
 
-// Estado de SP e a cidade de São Paulo
-const sp = await json(`${IBGE}/v3/malhas/estados/35?formato=application/vnd.geo%2Bjson&qualidade=intermediaria`);
-const capital = await json(`${IBGE}/v3/malhas/municipios/3550308?formato=application/vnd.geo%2Bjson&qualidade=intermediaria`);
+// Estado de SP, a cidade de São Paulo (onde ficam os rolês) e Osasco (onde o casal mora)
+const malha = (url) => json(`${IBGE}/v3/malhas/${url}?formato=application/vnd.geo%2Bjson&qualidade=intermediaria`);
+const [sp, capital, osasco] = await Promise.all([malha("estados/35"), malha("municipios/3550308"), malha("municipios/3534401")]);
 sp.features[0].properties = { tipo: "estado", nome: "São Paulo" };
 capital.features[0].properties = { tipo: "capital", nome: "São Paulo (capital)" };
-await salvar("sp.json", { type: "FeatureCollection", features: [...sp.features, ...capital.features] });
+osasco.features[0].properties = { tipo: "casa", nome: "Osasco" };
+await salvar("sp.json", { type: "FeatureCollection", features: [...sp.features, ...capital.features, ...osasco.features] });
 
 // Países do mundo
 const topo = JSON.parse(await readFile(new URL("../node_modules/world-atlas/countries-110m.json", import.meta.url), "utf8"));

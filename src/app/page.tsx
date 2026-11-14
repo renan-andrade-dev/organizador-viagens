@@ -46,7 +46,7 @@ async function Inicio() {
       </header>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-8 lg:px-5">
-        <div className="flex flex-col gap-5 lg:[&>*]:mx-0 lg:[&>section]:px-0">
+        <div className="flex flex-col gap-5 lg:[&>*]:mx-0">
           {itens.length === 0 ? (
             <DiarioEmBranco nome={membro.nome} />
           ) : (
@@ -70,7 +70,6 @@ async function Inicio() {
 /** Primeiro acesso: nada cadastrado ainda */
 function DiarioEmBranco({ nome }: { nome: string }) {
   return (
-    // div, e não section: no computador a coluna zera o recuo lateral das <section> (feito para a linha do tempo)
     <div className="mx-5 flex flex-col items-start gap-3 rounded-[26px] bg-surface p-6 shadow-card lg:p-8">
       <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-eyebrow">Nosso diário</span>
       <p className="font-display text-[26px] leading-tight text-balance">A primeira página ainda está em branco.</p>

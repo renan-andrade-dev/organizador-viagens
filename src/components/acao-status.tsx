@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { mudarStatus } from "@/lib/itens-acoes";
+import { CampoData } from "./calendario";
 import type { Item, ItemStatus } from "@/lib/types";
 
 type Config = { rotulo: string; proximo: ItemStatus; janela?: { titulo: string; subtitulo: string; gasto: boolean } };
@@ -91,18 +92,15 @@ export function AcaoStatus({
             <p className="text-sm text-ink-2">{acao.janela.subtitulo}</p>
           </header>
 
-          <div className="grid grid-cols-2 gap-2">
-            <label className={`flex flex-col gap-1.5 ${viagem ? "" : "col-span-2"}`}>
-              <span className="text-sm font-semibold text-ink-2">{viagem ? "Ida" : feito ? "Quando foram" : "Dia"}</span>
-              <input type="date" name="data_inicio" defaultValue={inicio} max={feito ? hoje : undefined} className={campo} />
-            </label>
-            {viagem && (
-              <label className="flex flex-col gap-1.5">
-                <span className="text-sm font-semibold text-ink-2">Volta</span>
-                <input type="date" name="data_fim" defaultValue={item.dataFim} className={campo} />
-              </label>
-            )}
-          </div>
+          <CampoData
+            nome="data_inicio"
+            nomeFim={viagem ? "data_fim" : undefined}
+            inicial={inicio}
+            inicialFim={item.dataFim}
+            rotulo={feito ? "Quando foram" : "Dia"}
+            // Quem marca como feito não foi no futuro (a volta da viagem pode ser hoje, no máximo)
+            max={feito ? hoje : undefined}
+          />
 
           {acao.janela.gasto && (
             <label className="flex flex-col gap-1.5">

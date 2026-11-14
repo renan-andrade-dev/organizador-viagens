@@ -24,7 +24,9 @@ const VAZIO: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: 
 
 type Visitados = { estados: string[]; paises: string[] };
 
-const filtroPaises = (v: Visitados) => ["in", ["get", "iso2"], ["literal", v.paises]] as FilterSpecification;
+const SEM_BRASIL: FilterSpecification = ["!=", ["get", "iso2"], "BR"];
+const filtroPaises = (v: Visitados) =>
+  ["in", ["get", "iso2"], ["literal", v.paises.filter((p) => p !== "BR")]] as FilterSpecification;
 const filtroEstados = (v: Visitados) => ["in", ["get", "uf"], ["literal", v.estados]] as FilterSpecification;
 const NENHUM: Visitados = { estados: [], paises: [] };
 
@@ -42,7 +44,9 @@ export function estiloBase(cores: Cores): StyleSpecification {
     layers: [
       { id: "fundo", type: "background", paint: { "background-color": cores.fundo } },
       // Cor opaca: opacidade parcial deixa emendas visíveis entre os blocos internos do mapa
-      { id: "paises", type: "fill", source: "mundo", paint: { "fill-color": cores.vizinhos } },
+      // O Brasil fica de fora dos países: quem desenha o Brasil são os estados do IBGE, mais detalhados.
+      // (Com o Brasil aqui, as sobras do contorno-múndi no litoral, como a Lagoa dos Patos, apareciam pintadas.)
+      { id: "paises", type: "fill", source: "mundo", filter: SEM_BRASIL, paint: { "fill-color": cores.vizinhos } },
       {
         id: "paises-visitados",
         type: "fill",
@@ -50,7 +54,7 @@ export function estiloBase(cores: Cores): StyleSpecification {
         filter: filtroPaises(NENHUM),
         paint: { "fill-color": cores.visitado },
       },
-      { id: "paises-borda", type: "line", source: "mundo", paint: { "line-color": cores.fundo, "line-width": 0.6 } },
+      { id: "paises-borda", type: "line", source: "mundo", filter: SEM_BRASIL, paint: { "line-color": cores.fundo, "line-width": 0.6 } },
       { id: "estados", type: "fill", source: "brasil", paint: { "fill-color": cores.terra } },
       {
         id: "estados-brilho",
@@ -67,11 +71,20 @@ export function estiloBase(cores: Cores): StyleSpecification {
         paint: { "fill-color": cores.visitado },
       },
       { id: "estados-borda", type: "line", source: "brasil", paint: { "line-color": cores.fundo, "line-width": 1.2 } },
+      // Cidade de São Paulo: linha fina e discreta, só para orientar onde ficam os rolês
       {
         id: "capital",
         type: "line",
         source: "sp",
         filter: ["==", ["get", "tipo"], "capital"],
+        paint: { "line-color": cores.rota, "line-width": 1, "line-opacity": 0.35 },
+      },
+      // Osasco, onde o casal mora (as rotas saem do centro dela): contorno pontilhado em destaque
+      {
+        id: "cidade-casa",
+        type: "line",
+        source: "sp",
+        filter: ["==", ["get", "tipo"], "casa"],
         paint: { "line-color": cores.rota, "line-width": 1.5, "line-dasharray": [2, 2] },
       },
       {
@@ -118,6 +131,7 @@ export function aplicarCores(mapa: MapaLib, cores: Cores) {
   mapa.setPaintProperty("estados-visitados", "fill-color", cores.visitado);
   mapa.setPaintProperty("estados-borda", "line-color", cores.fundo);
   mapa.setPaintProperty("capital", "line-color", cores.rota);
+  mapa.setPaintProperty("cidade-casa", "line-color", cores.rota);
   mapa.setPaintProperty("casa", "circle-color", cores.primaria);
   mapa.setPaintProperty("casa", "circle-stroke-color", cores.contorno);
   mapa.setPaintProperty("rotas", "line-color", ["case", ["==", ["get", "status"], "feito"], cores.rota, cores.destaque]);
