@@ -162,7 +162,8 @@ export function FormularioItem({
   }
 
   const opcoesStatus = opcoesStatusBase.concat(
-    item?.status === "descartado" ? [{ id: "descartado", nome: "Descartado" }] : [],
+    // Descartar só faz sentido para o que já existe
+    item ? [{ id: "descartado", nome: "Descartado" }] : [],
   );
 
   return (
@@ -362,6 +363,19 @@ export function FormularioItem({
               className={campo}
             />
           </label>
+
+          {status === "feito" && (
+            <label className="flex flex-col gap-1.5">
+              <Rotulo dica="opcional">Quanto gastaram de fato (R$)</Rotulo>
+              <input
+                name="gasto_real"
+                inputMode="decimal"
+                defaultValue={item?.gastoReal !== undefined ? item.gastoReal.toLocaleString("pt-BR") : ""}
+                placeholder="Ex.: 380"
+                className={campo}
+              />
+            </label>
+          )}
 
           <label className="flex flex-col gap-1.5">
             <Rotulo dica="opcional">Link</Rotulo>

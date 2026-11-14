@@ -5,7 +5,7 @@ import { membroAtual } from "./membro";
 import { criarClienteServidor } from "./supabase/servidor";
 import type { ItemStatus, ItemTipo } from "./types";
 
-export type EstadoFormulario = { erro?: string };
+export type EstadoFormulario = { erro?: string; ok?: boolean };
 
 const TIPOS: ItemTipo[] = ["viagem", "role", "evento"];
 const STATUS: ItemStatus[] = ["quero_ir", "planejado", "feito", "descartado"];
@@ -73,6 +73,8 @@ function lerFormulario(fd: FormData) {
 
   const custo = valor(texto(fd, "custo_estimado"));
   if (custo === "invalido") return { erro: "O valor precisa ser um número, como 250 ou 1.200,50." };
+  const gasto = status === "feito" ? valor(texto(fd, "gasto_real")) : null;
+  if (gasto === "invalido") return { erro: "O gasto precisa ser um número, como 250 ou 1.200,50." };
 
   const url = link(texto(fd, "link"));
   if (url === "invalido") return { erro: "O link não parece um endereço de site." };
@@ -93,6 +95,7 @@ function lerFormulario(fd: FormData) {
       data_fim: dataFim,
       mes_estimado: mesEstimado,
       custo_estimado: custo,
+      gasto_real: gasto,
       categoria: tipo === "role" ? texto(fd, "categoria") || null : null,
       faixa_preco: tipo === "role" && faixa >= 1 && faixa <= 4 ? faixa : null,
       notas: texto(fd, "notas") || null,
@@ -135,6 +138,60 @@ export async function excluirItem(id: string): Promise<EstadoFormulario> {
   const { error } = await supabase.from("itens").delete().eq("id", id);
   if (error) return { erro: "Não deu para excluir agora. Tente de novo em instantes." };
   redirect("/");
+}
+
+// ---------------------------------------------------------------------------
+// Status e opiniões (botões do detalhe do item)
+// ---------------------------------------------------------------------------
+
+/**
+ * Muda o status pelo botão do detalhe. "Planejar" pode trazer a data; "Marcar como feito" traz quando
+ * foram e quanto gastaram (tudo opcional).
+ */
+export async function mudarStatus(id: string, status: ItemStatus, _anterior: EstadoFormulario, fd: FormData): Promise<EstadoFormulario> {
+  await membroAtual();
+  if (!STATUS.includes(status)) return { erro: "Status desconhecido." };
+
+  const mudancas: Record<string, unknown> = { status };
+
+  const dataInicio = texto(fd, "data_inicio");
+  const dataFim = texto(fd, "data_fim");
+  if (dataInicio) {
+    if (dataFim && dataFim < dataInicio) return { erro: "A volta está antes da ida." };
+    Object.assign(mudancas, { data_inicio: dataInicio, data_fim: dataFim || null, mes_estimado: null });
+  }
+
+  if (status === "feito" && fd.has("gasto_real")) {
+    const gasto = valor(texto(fd, "gasto_real"));
+    if (gasto === "invalido") return { erro: "O gasto precisa ser um número, como 250 ou 1.200,50." };
+    mudancas.gasto_real = gasto;
+  }
+
+  const supabase = await criarClienteServidor();
+  const { error } = await supabase.from("itens").update(mudancas).eq("id", id);
+  if (error) return { erro: "Não deu para salvar agora. Tente de novo em instantes." };
+  return { ok: true };
+}
+
+/** A opinião de quem está logado: nota (rolês, 0 a 5) e texto. Cada um só mexe na sua (regra do banco). */
+export async function salvarOpiniao(itemId: string, _anterior: EstadoFormulario, fd: FormData): Promise<EstadoFormulario> {
+  const membro = await membroAtual();
+  const textoLivre = texto(fd, "texto").slice(0, 5000) || null;
+  const notaTexto = texto(fd, "nota");
+  const nota = notaTexto ? Number(notaTexto) : null;
+  if (nota !== null && (!Number.isFinite(nota) || nota < 0 || nota > 5 || (nota * 2) % 1 !== 0)) {
+    return { erro: "A nota vai de 0 a 5, de meio em meio ponto." };
+  }
+
+  const supabase = await criarClienteServidor();
+  const { error } =
+    nota === null && textoLivre === null
+      ? await supabase.from("opinioes").delete().eq("item_id", itemId).eq("pessoa", membro.pessoa)
+      : await supabase
+          .from("opinioes")
+          .upsert({ item_id: itemId, pessoa: membro.pessoa, nota, texto: textoLivre }, { onConflict: "item_id,pessoa" });
+  if (error) return { erro: "Não deu para salvar agora. Tente de novo em instantes." };
+  return { ok: true };
 }
 
 // ---------------------------------------------------------------------------

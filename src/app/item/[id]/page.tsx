@@ -5,16 +5,17 @@ import { DetalheItem } from "@/components/detalhe-item";
 import { AppShell } from "@/components/navegacao";
 import { hojeSP } from "@/lib/datas";
 import { buscarItem } from "@/lib/dados";
+import { membroAtual } from "@/lib/membro";
 
 async function Conteudo({ params }: { params: PageProps<"/item/[id]">["params"] }) {
   const { id } = await params;
   // Contagem regressiva depende da data de hoje
   await connection();
 
-  const item = await buscarItem(id);
+  const [item, membro] = await Promise.all([buscarItem(id), membroAtual()]);
   if (!item) notFound();
 
-  return <DetalheItem item={item} hoje={hojeSP()} />;
+  return <DetalheItem item={item} hoje={hojeSP()} eu={membro.pessoa} />;
 }
 
 function Carregando() {

@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { pessoas } from "@/lib/casal";
 import { contagemRegressiva, diasEntre, mesCurto, nota, periodo, preco, valorCurto } from "@/lib/datas";
-import type { Item, ItemStatus, ItemTipo } from "@/lib/types";
+import type { Item, ItemStatus, ItemTipo, Pessoa } from "@/lib/types";
+import { AcaoStatus } from "./acao-status";
 import { CapaItem } from "./capa-item";
+import { MinhaOpiniao } from "./minha-opiniao";
 import { Numero } from "./numero";
 
 const nomeTipo: Record<ItemTipo, string> = { viagem: "Viagem", role: "Rolê", evento: "Evento" };
@@ -12,14 +14,6 @@ const nomeStatus: Record<ItemStatus, string> = {
   planejado: "Planejado",
   feito: "Feito",
   descartado: "Descartado",
-};
-
-// Ação principal de cada status (ainda sem efeito: entra com o Supabase)
-const acaoPrincipal: Record<ItemStatus, string> = {
-  quero_ir: "Planejar",
-  planejado: "Marcar como feito",
-  feito: "Quero voltar",
-  descartado: "Voltar pra lista",
 };
 
 function quando(item: Item): string | undefined {
@@ -72,12 +66,14 @@ function Secao({ titulo, extra, children }: { titulo: string; extra?: React.Reac
   );
 }
 
-function Impressoes({ item }: { item: Item }) {
+function Impressoes({ item, eu }: { item: Item; eu: Pessoa }) {
+  const comNota = item.tipo === "role";
   return (
     <Secao titulo={item.tipo === "viagem" ? "O que achamos" : "Diário"}>
       <ol className="flex flex-col">
         {pessoas.map((p, i) => {
           const texto = item.impressoes?.[p.id];
+          const n = item.avaliacoes?.[p.id];
           return (
             <li key={p.id} className="grid grid-cols-[18px_minmax(0,1fr)] gap-2.5">
               <div className="flex flex-col items-center">
@@ -85,9 +81,22 @@ function Impressoes({ item }: { item: Item }) {
                 {i < pessoas.length - 1 && <span className="w-[1.5px] flex-1 bg-line" />}
               </div>
               <div className="flex flex-col gap-1 pb-4">
-                <span className="text-xs font-bold uppercase tracking-[0.12em] text-ink-2">{p.nome}</span>
-                {texto ? (
-                  <p className="text-base leading-relaxed">{texto}</p>
+                <span className="text-xs font-bold uppercase tracking-[0.12em] text-ink-2">
+                  {p.nome}
+                  {comNota && n !== undefined && <span className="ml-1.5 text-accent-text">★ {nota(n)}</span>}
+                </span>
+                {p.id === eu ? (
+                  // Cada um escreve só o seu (o banco também garante isso)
+                  <MinhaOpiniao
+                    itemId={item.id}
+                    nome={p.nome}
+                    comNota={comNota}
+                    notaAtual={n}
+                    textoAtual={texto}
+                    pedido={comNota ? "Dar a minha nota e escrever" : "Escrever o meu"}
+                  />
+                ) : texto ? (
+                  <p className="whitespace-pre-line text-base leading-relaxed">{texto}</p>
                 ) : (
                   <p className="font-hand text-xl text-ink-2">{p.nome} ainda não escreveu</p>
                 )}
@@ -110,7 +119,7 @@ function linkCurto(url: string) {
   }
 }
 
-export function DetalheItem({ item, hoje }: { item: Item; hoje: string }) {
+export function DetalheItem({ item, hoje, eu }: { item: Item; hoje: string; eu: Pessoa }) {
   const q = quando(item);
   const subtitulo = [item.local, item.faixaPreco && "$".repeat(item.faixaPreco), item.tipo !== "viagem" && q]
     .filter(Boolean)
@@ -171,7 +180,7 @@ export function DetalheItem({ item, hoje }: { item: Item; hoje: string }) {
           </div>
         )}
 
-        {mostrarImpressoes && <Impressoes item={item} />}
+        {mostrarImpressoes && <Impressoes item={item} eu={eu} />}
 
         {item.notas && (
           <Secao titulo="Anotações">
@@ -211,9 +220,7 @@ export function DetalheItem({ item, hoje }: { item: Item; hoje: string }) {
             Mapa
           </Link>
           )}
-          <button type="button" className="min-h-[52px] flex-[1.4] rounded-full bg-primary font-bold text-on-primary">
-            {acaoPrincipal[item.status]}
-          </button>
+          <AcaoStatus item={item} hoje={hoje} />
         </div>
 
         {item.tipo === "evento" && item.custoEstimado !== undefined && (
