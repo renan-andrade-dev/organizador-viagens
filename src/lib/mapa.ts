@@ -10,8 +10,8 @@ export const visoes: { id: Visao; label: string; limites: Limites }[] = [
   { id: "sp", label: "São Paulo", limites: [[-53.1, -25.3], [-44.2, -19.8]] },
 ];
 
-/** Ponto de partida das rotas: a casa do casal, em São Paulo */
-export const CASA: [number, number] = [-46.633, -23.55];
+/** Ponto de partida das rotas: o centro de Osasco, onde o casal mora (de propósito, só o centro da cidade) */
+export const CASA: [number, number] = [-46.7917, -23.5325];
 
 /** Em qual visão o item aparece por padrão */
 export function visaoDoItem(item: Item): Visao {
