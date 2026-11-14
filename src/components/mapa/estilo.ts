@@ -1,4 +1,4 @@
-import type { Map as MapaLib, StyleSpecification } from "maplibre-gl";
+import type { FilterSpecification, Map as MapaLib, StyleSpecification } from "maplibre-gl";
 import { CASA } from "@/lib/mapa";
 
 /** Cores do mapa lidas dos tokens CSS (mudam com o tema claro/escuro) */
@@ -22,7 +22,14 @@ type Cores = ReturnType<typeof lerCores>;
 
 const VAZIO: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
 
-export function estiloBase(cores: Cores, visitados: { estados: string[]; paises: string[] }): StyleSpecification {
+type Visitados = { estados: string[]; paises: string[] };
+
+const filtroPaises = (v: Visitados) => ["in", ["get", "iso2"], ["literal", v.paises]] as FilterSpecification;
+const filtroEstados = (v: Visitados) => ["in", ["get", "uf"], ["literal", v.estados]] as FilterSpecification;
+const NENHUM: Visitados = { estados: [], paises: [] };
+
+/** Estilo inicial; os visitados entram depois, com aplicarVisitados (os dados podem mudar sem recriar o mapa) */
+export function estiloBase(cores: Cores): StyleSpecification {
   return {
     version: 8,
     sources: {
@@ -40,7 +47,7 @@ export function estiloBase(cores: Cores, visitados: { estados: string[]; paises:
         id: "paises-visitados",
         type: "fill",
         source: "mundo",
-        filter: ["in", ["get", "iso2"], ["literal", visitados.paises]],
+        filter: filtroPaises(NENHUM),
         paint: { "fill-color": cores.visitado },
       },
       { id: "paises-borda", type: "line", source: "mundo", paint: { "line-color": cores.fundo, "line-width": 0.6 } },
@@ -49,14 +56,14 @@ export function estiloBase(cores: Cores, visitados: { estados: string[]; paises:
         id: "estados-brilho",
         type: "line",
         source: "brasil",
-        filter: ["in", ["get", "uf"], ["literal", visitados.estados]],
+        filter: filtroEstados(NENHUM),
         paint: { "line-color": cores.brilho, "line-width": 10, "line-blur": 10 },
       },
       {
         id: "estados-visitados",
         type: "fill",
         source: "brasil",
-        filter: ["in", ["get", "uf"], ["literal", visitados.estados]],
+        filter: filtroEstados(NENHUM),
         paint: { "fill-color": cores.visitado },
       },
       { id: "estados-borda", type: "line", source: "brasil", paint: { "line-color": cores.fundo, "line-width": 1.2 } },
@@ -91,6 +98,13 @@ export function estiloBase(cores: Cores, visitados: { estados: string[]; paises:
       },
     ],
   };
+}
+
+/** Pinta os estados e países visitados */
+export function aplicarVisitados(mapa: MapaLib, visitados: Visitados) {
+  mapa.setFilter("paises-visitados", filtroPaises(visitados));
+  mapa.setFilter("estados-brilho", filtroEstados(visitados));
+  mapa.setFilter("estados-visitados", filtroEstados(visitados));
 }
 
 /** Reaplica as cores quando o tema muda, sem recarregar o mapa */

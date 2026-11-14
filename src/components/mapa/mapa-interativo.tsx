@@ -9,7 +9,7 @@ import { mesCurto, valorCurto } from "@/lib/datas";
 import { arco, CASA, itensDaVisao, visaoDoItem, visoes, type Visao } from "@/lib/mapa";
 import type { Item, ItemStatus } from "@/lib/types";
 import { CapaItem } from "../capa-item";
-import { aplicarCores, estiloBase, lerCores } from "./estilo";
+import { aplicarCores, aplicarVisitados, estiloBase, lerCores } from "./estilo";
 import { Pin } from "./pin";
 
 type Lib = typeof import("maplibre-gl");
@@ -127,7 +127,9 @@ export function MapaInterativo({ itens, itemInicial }: { itens: Item[]; itemInic
     [itens, visao, filtro],
   );
 
-  // Cria o mapa uma vez (a biblioteca só carrega no navegador)
+  // Cria o mapa uma vez (a biblioteca só carrega no navegador). Nada que venha dos dados entra nas
+  // dependências: a lista de itens chega como objeto novo a cada atualização da página, e recriar o
+  // mapa deixaria os efeitos abaixo falando com o mapa antigo, já descartado.
   useEffect(() => {
     let cancelado = false;
     let mapa: MapaLib | undefined;
@@ -139,7 +141,7 @@ export function MapaInterativo({ itens, itemInicial }: { itens: Item[]; itemInic
       const limites = visoes.find((v) => v.id === (inicial ? visaoDoItem(inicial) : "brasil"))!.limites;
       mapa = new lib.Map({
         container: container.current,
-        style: estiloBase(lerCores(), visitados),
+        style: estiloBase(lerCores()),
         bounds: limites,
         fitBoundsOptions: { padding: margens() },
         attributionControl: false,
@@ -161,9 +163,15 @@ export function MapaInterativo({ itens, itemInicial }: { itens: Item[]; itemInic
 
     return () => {
       cancelado = true;
+      setPronto(null);
       mapa?.remove();
     };
-  }, [inicial, visitados]);
+  }, [inicial]);
+
+  // Estados e países visitados
+  useEffect(() => {
+    if (pronto) aplicarVisitados(pronto.mapa, visitados);
+  }, [pronto, visitados]);
 
   // Tema claro/escuro
   useEffect(() => {
