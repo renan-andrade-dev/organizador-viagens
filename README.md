@@ -106,3 +106,7 @@ Os nomes do casal estão em `src/lib/casal.ts`, e o ponto de partida das rotas d
 - Contornos: [IBGE](https://servicodados.ibge.gov.br/api/docs/malhas) e [Natural Earth](https://www.naturalearthdata.com/)
 - Ruas e busca de lugares: [OpenStreetMap](https://www.openstreetmap.org/copyright), via [OpenFreeMap](https://openfreemap.org/), Nominatim e Photon
 - Fotos de lugares e modalidades, inclusive as dos prints acima: [Wikimedia Commons](https://commons.wikimedia.org/), sob as licenças de cada imagem
+
+## Licença
+
+O código está sob a [licença MIT](LICENSE). As fotos dos prints e os dados de mapa seguem as licenças das suas fontes, listadas nos créditos.
