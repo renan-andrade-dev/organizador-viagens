@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
-import { nomeQuem, type QuemTreinou, type Treino } from "@/lib/treinos";
+import { distancia, duracao, nomeQuem, temDistancia, type QuemTreinou, type Treino } from "@/lib/treinos";
 import { treinoRegistrar, treinoRemover } from "@/lib/treinos-acoes";
 import type { Pessoa } from "@/lib/types";
 import { CampoData } from "./calendario";
@@ -21,7 +21,20 @@ function dia(data: string, comAno: boolean) {
 
 const VISIVEIS = 6;
 
-export function Treinos({ itemId, treinos, hoje, eu }: { itemId: string; treinos: Treino[]; hoje: string; eu: Pessoa }) {
+export function Treinos({
+  itemId,
+  treinos,
+  hoje,
+  eu,
+  modalidade,
+}: {
+  itemId: string;
+  treinos: Treino[];
+  hoje: string;
+  eu: Pessoa;
+  /** Corrida, Tênis... decide se o registro pede distância */
+  modalidade?: string;
+}) {
   const router = useRouter();
   const janela = useRef<HTMLDialogElement>(null);
   const [ocupado, iniciar] = useTransition();
@@ -65,7 +78,11 @@ export function Treinos({ itemId, treinos, hoje, eu }: { itemId: string; treinos
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="flex flex-wrap items-baseline gap-x-2">
                   <span className="font-semibold">{dia(t.data, t.data.slice(0, 4) !== anoAtual)}</span>
-                  {t.medida && <span className="font-display text-[15px] text-accent-text">{t.medida}</span>}
+                  {(t.duracaoMin || t.distanciaKm) && (
+                    <span className="font-display text-[15px] text-accent-text">
+                      {[t.duracaoMin && duracao(t.duracaoMin), t.distanciaKm && distancia(t.distanciaKm)].filter(Boolean).join(" · ")}
+                    </span>
+                  )}
                   <span className="text-[13px] text-ink-2">{nomeQuem[t.quem]}</span>
                 </span>
                 {t.observacao && <span className="text-sm leading-relaxed text-ink-2">{t.observacao}</span>}
@@ -156,13 +173,40 @@ export function Treinos({ itemId, treinos, hoje, eu }: { itemId: string; treinos
             </div>
           </fieldset>
 
-          <label className="flex flex-col gap-1.5">
-            <span className="flex items-baseline justify-between">
-              <span className="text-sm font-semibold text-ink-2">Quanto</span>
-              <span className="text-xs text-ink-2/80">opcional</span>
-            </span>
-            <input name="medida" maxLength={60} placeholder="Ex.: 5 km, 1h de quadra, 20 piscinas" className={campo} />
-          </label>
+          <div className={`grid gap-3 ${temDistancia(modalidade) ? "grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]" : ""}`}>
+            <fieldset className="flex min-w-0 flex-col">
+              <legend className="mb-1.5 flex w-full items-baseline justify-between">
+                <span className="text-sm font-semibold text-ink-2">Tempo</span>
+                <span className="text-xs text-ink-2/80">opcional</span>
+              </legend>
+              <div className="flex gap-2">
+                <select name="horas" defaultValue="0" aria-label="Horas" className={`${campo} px-3`}>
+                  {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((h) => (
+                    <option key={h} value={h}>
+                      {h} h
+                    </option>
+                  ))}
+                </select>
+                <select name="minutos" defaultValue="0" aria-label="Minutos" className={`${campo} px-3`}>
+                  {[0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55].map((m) => (
+                    <option key={m} value={m}>
+                      {m} min
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </fieldset>
+
+            {temDistancia(modalidade) && (
+              <label className="flex min-w-0 flex-col gap-1.5">
+                <span className="flex items-baseline justify-between">
+                  <span className="text-sm font-semibold text-ink-2">Distância</span>
+                  <span className="text-xs text-ink-2/80">km</span>
+                </span>
+                <input name="distancia" inputMode="decimal" placeholder="Ex.: 5" className={campo} />
+              </label>
+            )}
+          </div>
 
           <label className="flex flex-col gap-1.5">
             <span className="flex items-baseline justify-between">

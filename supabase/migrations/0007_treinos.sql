@@ -6,8 +6,9 @@ create table public.treinos (
   item_id uuid not null references public.itens (id) on delete cascade,
   data date not null,
   quem text not null default 'os_dois' check (quem in ('os_dois', 'renan', 'ingrid')),
-  -- Texto livre: "5 km", "1h de quadra"
-  medida text check (length(medida) <= 60),
+  -- Os dois opcionais: quanto tempo durou e, onde fizer sentido (corrida, bike...), a distância
+  duracao_min smallint check (duracao_min between 1 and 1440),
+  distancia_km numeric(6, 2) check (distancia_km > 0),
   observacao text check (length(observacao) <= 300),
   criado_em timestamptz not null default now()
 );

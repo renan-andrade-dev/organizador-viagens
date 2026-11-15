@@ -191,7 +191,7 @@ export function DetalheItem({ item, hoje, eu }: { item: Item; hoje: string; eu: 
           </div>
         )}
 
-        {item.tipo === "esporte" && <Treinos itemId={item.id} treinos={item.treinos ?? []} hoje={hoje} eu={eu} />}
+        {item.tipo === "esporte" && <Treinos itemId={item.id} treinos={item.treinos ?? []} hoje={hoje} eu={eu} modalidade={item.categoria} />}
 
         {/* Viagem ainda por fazer: o planejamento vem primeiro */}
         {item.tipo === "viagem" && item.status !== "feito" && (

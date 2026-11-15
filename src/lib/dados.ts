@@ -136,7 +136,7 @@ export async function buscarItem(id: string): Promise<Item | undefined> {
     // Em consulta separada e tolerante a erro: se a tabela de treinos falhar, o item abre sem eles
     const { data: treinos } = await supabase
       .from("treinos")
-      .select("id, data, quem, medida, observacao")
+      .select("id, data, quem, duracao_min, distancia_km, observacao")
       .eq("item_id", id)
       .order("data", { ascending: false })
       .order("criado_em", { ascending: false });
@@ -144,7 +144,8 @@ export async function buscarItem(id: string): Promise<Item | undefined> {
       id: t.id,
       data: t.data,
       quem: t.quem,
-      medida: opcional(t.medida),
+      duracaoMin: opcional(t.duracao_min),
+      distanciaKm: t.distancia_km !== null ? Number(t.distancia_km) : undefined,
       observacao: opcional(t.observacao),
     }));
   }
