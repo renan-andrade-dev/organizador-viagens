@@ -2,7 +2,7 @@
 
 import { CAMINHO_FOTO, caminhoMiniatura } from "./fotos";
 import { membroAtual } from "./membro";
-import { fotoDoEsporte, fotoDoLugar } from "./wikipedia";
+import { fotoDoEsporte, fotoDoLugar, outraFotoDaPagina } from "./wikipedia";
 import { criarClienteServidor } from "./supabase/servidor";
 
 type Resultado = { erro?: string; ok?: boolean };
@@ -53,6 +53,20 @@ export async function buscarFotoDoLugar(itemId: string): Promise<Resultado> {
 
   const { error } = await supabase.from("itens").update({ capa_externa: foto.url, capa_externa_credito: foto.credito ?? null }).eq("id", itemId);
   return error ? { erro: "Não deu para salvar a foto do lugar agora." } : { ok: true };
+}
+
+/** Troca a foto da Wikipedia pela próxima da mesma página (rodízio) */
+export async function trocarFotoDoLugar(itemId: string): Promise<Resultado> {
+  await membroAtual();
+  const supabase = await criarClienteServidor();
+  const { data: item } = await supabase.from("itens").select("capa_externa, capa_externa_credito").eq("id", itemId).maybeSingle();
+  if (!item?.capa_externa || !item.capa_externa_credito) return { erro: "Este item não tem foto da Wikipedia para trocar." };
+
+  const foto = await outraFotoDaPagina(item.capa_externa_credito, item.capa_externa);
+  if (!foto) return { erro: "A página da Wikipedia não tem outra foto boa. Dá para enviar uma de vocês." };
+
+  const { error } = await supabase.from("itens").update({ capa_externa: foto.url }).eq("id", itemId);
+  return error ? { erro: "Não deu para trocar a foto agora." } : { ok: true };
 }
 
 export async function removerFotoDoLugar(itemId: string): Promise<Resultado> {

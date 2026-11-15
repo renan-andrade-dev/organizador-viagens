@@ -77,6 +77,63 @@ async function paginaExata(titulo: string) {
   return fotoDaPagina(paginas[0], LARGURA_ESPORTE);
 }
 
+/** Nome do arquivo sem o prefixo de tamanho: ".../1280px-Praia.jpg" e ".../Praia.jpg" são a mesma foto */
+const arquivoDe = (endereco: string) => decodeURIComponent(endereco.split("/").pop() ?? "").replace(/^\d+px-/, "");
+
+type Arquivo = { title: string; imageinfo?: { thumburl?: string; width: number; height: number; mime: string }[] };
+
+/**
+ * Próxima foto da mesma página da Wikipedia (rodízio), para quando o casal não gostar da atual.
+ * `credito` é o endereço da página, guardado junto com a foto. Só fotos (JPEG) deitadas e grandes;
+ * mapas e bandeiras ficam de fora.
+ */
+export async function outraFotoDaPagina(credito: string, atual: string): Promise<{ url: string; credito: string } | undefined> {
+  let titulo: string;
+  try {
+    const pagina = new URL(credito);
+    if (pagina.hostname !== "pt.wikipedia.org" || !pagina.pathname.startsWith("/wiki/")) return undefined;
+    titulo = decodeURIComponent(pagina.pathname.slice("/wiki/".length)).replace(/_/g, " ");
+  } catch {
+    return undefined;
+  }
+
+  const url = new URL("https://pt.wikipedia.org/w/api.php");
+  url.search = new URLSearchParams({
+    action: "query",
+    format: "json",
+    titles: titulo,
+    redirects: "1",
+    generator: "images",
+    gimlimit: "50",
+    prop: "imageinfo",
+    iiprop: "url|size|mime",
+    iiurlwidth: "1200",
+  }).toString();
+
+  try {
+    const r = await fetch(url, { headers: CABECALHOS, signal: AbortSignal.timeout(6000) });
+    if (!r.ok) return undefined;
+    const arquivos = Object.values(((await r.json()) as { query?: { pages?: Record<string, Arquivo> } }).query?.pages ?? {});
+    const fotos = arquivos
+      .filter((a) => {
+        const i = a.imageinfo?.[0];
+        return i && i.mime === "image/jpeg" && i.width >= 800 && i.width >= i.height && !/map|mapa|relief|flag|bandeira|logo|locator/i.test(a.title);
+      })
+      .sort((a, b) => a.title.localeCompare(b.title))
+      .map((a) => enderecoValido(a.imageinfo![0].thumburl ?? ""))
+      .filter((e): e is string => Boolean(e));
+
+    const outras = fotos.filter((f) => arquivoDe(f) !== arquivoDe(atual));
+    if (!outras.length) return undefined;
+    // A seguinte à atual na ordem alfabética; no fim da lista, volta ao começo
+    const posicao = fotos.findIndex((f) => arquivoDe(f) === arquivoDe(atual));
+    const proxima = posicao === -1 ? outras[0] : fotos[(posicao + 1) % fotos.length];
+    return { url: proxima, credito };
+  } catch {
+    return undefined;
+  }
+}
+
 // Página da Wikipedia com uma boa foto para cada modalidade do site (conferidas em 2026-11-15).
 // "Corrida de rua" não tem imagem; "Jogging" tem.
 const paginaDaModalidade: Record<string, string> = {

@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import type { Foto } from "@/lib/fotos";
-import { buscarFotoDoLugar, definirCapa, excluirFoto, registrarFoto, removerCapa, removerFotoDoLugar } from "@/lib/fotos-acoes";
+import { buscarFotoDoLugar, definirCapa, excluirFoto, registrarFoto, removerCapa, removerFotoDoLugar, trocarFotoDoLugar } from "@/lib/fotos-acoes";
 import { prepararFoto } from "@/lib/imagem";
 import { criarClienteNavegador } from "@/lib/supabase/navegador";
 
@@ -160,6 +160,10 @@ export function GaleriaFotos({
               "Wikipedia"
             )}
             . Para usar uma de vocês, abra a foto e toque em “Usar como capa”.{" "}
+            <button type="button" disabled={ocupado} onClick={() => acao(() => trocarFotoDoLugar(itemId))} className="font-bold text-link">
+              {ocupado ? "Trocando…" : "Trocar por outra"}
+            </button>
+            {" · "}
             <button type="button" disabled={ocupado} onClick={() => acao(() => removerFotoDoLugar(itemId))} className="font-bold text-link">
               Tirar a foto {de}
             </button>
