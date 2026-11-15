@@ -8,8 +8,9 @@ import { criarClienteServidor } from "./supabase/servidor";
 type Resultado = { erro?: string; ok?: boolean };
 
 /**
- * Registra no banco uma foto que o navegador acabou de enviar ao Storage. A primeira foto do item
- * vira a capa.
+ * Registra no banco uma foto que o navegador acabou de enviar ao Storage. Ela só vira capa sozinha
+ * se o item não tem capa nenhuma: quem tem a foto do lugar (Wikipedia) continua com ela, e o casal
+ * escolhe uma foto própria como capa se quiser.
  */
 export async function registrarFoto(itemId: string, foto: { caminho: string; largura: number; altura: number }): Promise<Resultado> {
   await membroAtual();
@@ -24,8 +25,13 @@ export async function registrarFoto(itemId: string, foto: { caminho: string; lar
     .single();
   if (error) return { erro: "A foto subiu, mas não deu para registrar. Tente de novo." };
 
-  // Só define a capa se o item ainda não tem uma
-  await supabase.from("itens").update({ capa_foto_id: data.id }).eq("id", itemId).is("capa_foto_id", null);
+  // Sem capa nenhuma (nem foto do casal, nem foto do lugar), a primeira foto assume
+  await supabase
+    .from("itens")
+    .update({ capa_foto_id: data.id })
+    .eq("id", itemId)
+    .is("capa_foto_id", null)
+    .is("capa_externa", null);
   return { ok: true };
 }
 
@@ -61,6 +67,14 @@ export async function definirCapa(itemId: string, fotoId: string): Promise<Resul
   return error ? { erro: "Não deu para trocar a capa agora." } : { ok: true };
 }
 
+/** Tira a foto do casal da capa: volta a valer a foto do lugar (ou a capa colorida, se não houver) */
+export async function removerCapa(itemId: string): Promise<Resultado> {
+  await membroAtual();
+  const supabase = await criarClienteServidor();
+  const { error } = await supabase.from("itens").update({ capa_foto_id: null }).eq("id", itemId);
+  return error ? { erro: "Não deu para trocar a capa agora." } : { ok: true };
+}
+
 export async function excluirFoto(fotoId: string): Promise<Resultado> {
   await membroAtual();
   const supabase = await criarClienteServidor();
@@ -74,7 +88,7 @@ export async function excluirFoto(fotoId: string): Promise<Resultado> {
   const { error } = await supabase.from("fotos").delete().eq("id", fotoId);
   if (error) return { erro: "Não deu para apagar a foto agora." };
 
-  // ...e a próxima foto do item, se houver, assume
+  // ...e a próxima foto do item, se houver, assume (a não ser que exista a foto do lugar para voltar)
   const { data: proxima } = await supabase
     .from("fotos")
     .select("id")
@@ -83,7 +97,14 @@ export async function excluirFoto(fotoId: string): Promise<Resultado> {
     .order("criado_em")
     .limit(1)
     .maybeSingle();
-  if (proxima) await supabase.from("itens").update({ capa_foto_id: proxima.id }).eq("id", foto.item_id).is("capa_foto_id", null);
+  if (proxima) {
+    await supabase
+      .from("itens")
+      .update({ capa_foto_id: proxima.id })
+      .eq("id", foto.item_id)
+      .is("capa_foto_id", null)
+      .is("capa_externa", null);
+  }
 
   return { ok: true };
 }

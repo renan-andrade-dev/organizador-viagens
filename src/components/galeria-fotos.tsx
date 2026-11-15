@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import type { Foto } from "@/lib/fotos";
-import { buscarFotoDoLugar, definirCapa, excluirFoto, registrarFoto, removerFotoDoLugar } from "@/lib/fotos-acoes";
+import { buscarFotoDoLugar, definirCapa, excluirFoto, registrarFoto, removerCapa, removerFotoDoLugar } from "@/lib/fotos-acoes";
 import { prepararFoto } from "@/lib/imagem";
 import { criarClienteNavegador } from "@/lib/supabase/navegador";
 
@@ -155,9 +155,9 @@ export function GaleriaFotos({
             ) : (
               "Wikipedia"
             )}
-            . Ela sai quando vocês enviarem uma foto.{" "}
+            . Para usar uma de vocês, abra a foto e toque em “Usar como capa”.{" "}
             <button type="button" disabled={ocupado} onClick={() => acao(() => removerFotoDoLugar(itemId))} className="font-bold text-link">
-              Tirar
+              Tirar a foto do lugar
             </button>
           </p>
         ) : (
@@ -215,7 +215,14 @@ export function GaleriaFotos({
 
             <div className="flex items-center justify-center gap-2 px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
               {atual.id === capaFotoId ? (
-                <span className="flex min-h-11 items-center px-4 text-sm font-semibold text-white/70">É a capa</span>
+                <button
+                  type="button"
+                  disabled={ocupado}
+                  onClick={() => acao(() => removerCapa(itemId))}
+                  className="min-h-11 rounded-full border border-white/40 px-4 text-sm font-bold disabled:opacity-60"
+                >
+                  Tirar da capa
+                </button>
               ) : (
                 <button
                   type="button"
