@@ -33,3 +33,6 @@ next-env.d.ts
 
 # Copiado do node_modules a cada dev/build
 /public/maplibre-gl-worker.mjs
+
+# Memória do projeto para o assistente de IA: fica só no computador (tem contexto pessoal)
+CLAUDE.md
