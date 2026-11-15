@@ -1,4 +1,5 @@
 import type { Foto } from "./fotos";
+import type { Treino } from "./treinos";
 import type { LinhaOrcamento, MalaItem, RoteiroItem } from "./viagem";
 
 export type ItemTipo = "viagem" | "role" | "evento" | "esporte";
@@ -67,6 +68,8 @@ export interface Item {
   impressoes?: Partial<Record<Pessoa, string>>;
   /** Só viagens */
   mala?: { total: number; prontos: number };
+  /** Esportes: treinos já feitos, do mais recente ao mais antigo (só na tela de detalhe) */
+  treinos?: Treino[];
   /** Planejamento da viagem (só vem carregado na tela de detalhe) */
   malaItens?: MalaItem[];
   roteiro?: RoteiroItem[];

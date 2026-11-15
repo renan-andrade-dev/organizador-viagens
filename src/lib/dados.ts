@@ -129,7 +129,26 @@ export async function buscarItem(id: string): Promise<Item | undefined> {
   const supabase = await criarClienteServidor();
   const { data, error } = await supabase.from("itens").select(CAMPOS_DETALHE).eq("id", id).maybeSingle();
   if (error) throw new Error(`Não deu para carregar o item: ${error.message}`);
-  return data ? paraItem(data as unknown as Linha) : undefined;
+  if (!data) return undefined;
+
+  const item = paraItem(data as unknown as Linha);
+  if (item.tipo === "esporte") {
+    // Em consulta separada e tolerante a erro: se a tabela de treinos falhar, o item abre sem eles
+    const { data: treinos } = await supabase
+      .from("treinos")
+      .select("id, data, quem, medida, observacao")
+      .eq("item_id", id)
+      .order("data", { ascending: false })
+      .order("criado_em", { ascending: false });
+    item.treinos = (treinos ?? []).map((t) => ({
+      id: t.id,
+      data: t.data,
+      quem: t.quem,
+      medida: opcional(t.medida),
+      observacao: opcional(t.observacao),
+    }));
+  }
+  return item;
 }
 
 export type GrupoDeFotos = { itemId: string; titulo: string; data?: string; fotos: Foto[] };

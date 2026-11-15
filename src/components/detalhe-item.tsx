@@ -9,6 +9,7 @@ import { GaleriaFotos } from "./galeria-fotos";
 import { MinhaOpiniao } from "./minha-opiniao";
 import { Numero } from "./numero";
 import { Mala, Orcamento, Roteiro } from "./planejamento-viagem";
+import { Treinos } from "./treinos";
 
 
 const nomeStatus: Record<ItemStatus, string> = {
@@ -189,6 +190,8 @@ export function DetalheItem({ item, hoje, eu }: { item: Item; hoje: string; eu: 
             ))}
           </div>
         )}
+
+        {item.tipo === "esporte" && <Treinos itemId={item.id} treinos={item.treinos ?? []} hoje={hoje} eu={eu} />}
 
         {/* Viagem ainda por fazer: o planejamento vem primeiro */}
         {item.tipo === "viagem" && item.status !== "feito" && (
