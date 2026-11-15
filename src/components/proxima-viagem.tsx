@@ -36,6 +36,8 @@ export function ProximoCompromisso({ item, hoje }: { item: Item; hoje: string })
     >
       <div className="relative">
         <CapaItem item={item} inicial={false} className="block aspect-[7/5] w-full lg:aspect-[16/7]" />
+        {/* Escurecido na base: o título continua legível sobre fotos claras ou cheias de detalhe */}
+        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-black/65 via-black/25 to-transparent" />
         <div className="absolute inset-x-[18px] bottom-4 flex flex-col gap-0.5 text-white [text-shadow:0_2px_10px_rgba(0,0,0,0.35)]">
           <span className="text-[11px] font-bold uppercase tracking-[0.18em]">{chamada[item.tipo]}</span>
           <h2 className="font-display text-[clamp(28px,8.5vw,38px)] leading-tight text-balance lg:text-5xl">{item.titulo}</h2>

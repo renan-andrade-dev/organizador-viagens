@@ -43,8 +43,9 @@ async function Inicio() {
         <h1 className="font-display text-[clamp(26px,7.6vw,30px)] leading-[1.1] text-balance lg:text-[40px]">Oi, {membro.nome}</h1>
       </header>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-8 lg:px-5">
-        <div className="flex flex-col gap-5 lg:[&>*]:mx-0">
+      {/* minmax(0,1fr) e min-w-0: sem isso, um texto comprido numa linha só (a sugestão) alarga a página no celular */}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-8 lg:px-5">
+        <div className="flex min-w-0 flex-col gap-5 lg:[&>*]:mx-0">
           {itens.length === 0 ? (
             <DiarioEmBranco nome={membro.nome} />
           ) : (

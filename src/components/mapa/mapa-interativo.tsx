@@ -152,8 +152,9 @@ export function MapaInterativo({ itens, itemInicial }: { itens: Item[]; itemInic
         // De perto entra o mapa de ruas (ver camadasDeRuas em estilo.ts)
         maxZoom: 16.5,
       });
-      // Crédito no alto: embaixo ficam os cards e a barra de navegação
-      mapa.addControl(new lib.AttributionControl({ compact: true, customAttribution: "IBGE · Natural Earth · OpenFreeMap © OpenMapTiles © OpenStreetMap" }), "top-right");
+      // Crédito no alto: embaixo ficam os cards e a barra de navegação. O do mapa de ruas (OpenFreeMap,
+      // OpenMapTiles, OpenStreetMap) entra sozinho, vindo da própria fonte dos tiles.
+      mapa.addControl(new lib.AttributionControl({ compact: true, customAttribution: "IBGE · Natural Earth" }), "top-right");
       mapa.touchZoomRotate.disableRotation();
       mapa.on("error", (e) => console.error("mapa:", e.error));
       mapa.on("load", () => {
