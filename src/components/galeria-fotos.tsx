@@ -14,13 +14,17 @@ export function GaleriaFotos({
   fotos,
   capaFotoId,
   fotoDoLugar,
+  esporte = false,
 }: {
   itemId: string;
   fotos: Foto[];
   capaFotoId?: string;
   /** Foto da Wikipedia em uso (ou disponível para buscar) */
   fotoDoLugar?: { url: string; credito?: string };
+  /** Esporte usa uma foto da modalidade, não do lugar */
+  esporte?: boolean;
 }) {
+  const de = esporte ? "do esporte" : "do lugar";
   const router = useRouter();
   const janela = useRef<HTMLDialogElement>(null);
   const [aberta, setAberta] = useState(0);
@@ -147,7 +151,7 @@ export function GaleriaFotos({
       {!capaFotoId &&
         (fotoDoLugar ? (
           <p className="text-[13px] text-ink-2">
-            A capa é uma foto do lugar, da{" "}
+            A capa é uma foto {de}, da{" "}
             {fotoDoLugar.credito ? (
               <a href={fotoDoLugar.credito} target="_blank" rel="noopener noreferrer">
                 Wikipedia
@@ -157,7 +161,7 @@ export function GaleriaFotos({
             )}
             . Para usar uma de vocês, abra a foto e toque em “Usar como capa”.{" "}
             <button type="button" disabled={ocupado} onClick={() => acao(() => removerFotoDoLugar(itemId))} className="font-bold text-link">
-              Tirar a foto do lugar
+              Tirar a foto {de}
             </button>
           </p>
         ) : (
@@ -167,7 +171,7 @@ export function GaleriaFotos({
             onClick={() => acao(() => buscarFotoDoLugar(itemId))}
             className="min-h-10 self-start rounded-full border-[1.5px] border-line px-4 text-sm font-bold text-ink hover:bg-surface disabled:opacity-60"
           >
-            {ocupado ? "Procurando…" : "Usar uma foto do lugar como capa"}
+            {ocupado ? "Procurando…" : `Usar uma foto ${de} como capa`}
           </button>
         ))}
 

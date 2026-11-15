@@ -21,6 +21,15 @@ function enderecoValido(endereco: string) {
   }
 }
 
+/** Largura mínima da imagem: fotos de lugar pedem mais; as de esporte na Wikipedia costumam ser menores */
+const LARGURA_LUGAR = 500;
+const LARGURA_ESPORTE = 400;
+
+function fotoDaPagina(pagina: Pagina | undefined, larguraMinima: number) {
+  const endereco = pagina?.thumbnail && pagina.thumbnail.width >= larguraMinima ? enderecoValido(pagina.thumbnail.source) : undefined;
+  return endereco ? { url: endereco, credito: pagina!.fullurl } : undefined;
+}
+
 type Pagina = { index: number; title: string; fullurl?: string; thumbnail?: { source: string; width: number } };
 
 async function procurar(busca: string) {
@@ -42,8 +51,57 @@ async function procurar(busca: string) {
   const paginas = Object.values(((await r.json()) as { query?: { pages?: Record<string, Pagina> } }).query?.pages ?? {});
   // Só os dois primeiros resultados: mais abaixo a busca já foge do assunto
   for (const pagina of paginas.sort((a, b) => a.index - b.index)) {
-    const endereco = pagina.thumbnail && pagina.thumbnail.width >= 500 ? enderecoValido(pagina.thumbnail.source) : undefined;
-    if (endereco) return { url: endereco, credito: pagina.fullurl };
+    const foto = fotoDaPagina(pagina, LARGURA_LUGAR);
+    if (foto) return foto;
+  }
+  return undefined;
+}
+
+/** Imagem principal de uma página pelo título exato (seguindo redirecionamentos) */
+async function paginaExata(titulo: string) {
+  const url = new URL("https://pt.wikipedia.org/w/api.php");
+  url.search = new URLSearchParams({
+    action: "query",
+    format: "json",
+    titles: titulo,
+    redirects: "1",
+    prop: "pageimages|info",
+    piprop: "thumbnail",
+    pithumbsize: "1200",
+    inprop: "url",
+  }).toString();
+
+  const r = await fetch(url, { headers: CABECALHOS, signal: AbortSignal.timeout(5000) });
+  if (!r.ok) return undefined;
+  const paginas = Object.values(((await r.json()) as { query?: { pages?: Record<string, Pagina> } }).query?.pages ?? {});
+  return fotoDaPagina(paginas[0], LARGURA_ESPORTE);
+}
+
+// Página da Wikipedia com uma boa foto para cada modalidade do site (conferidas em 2026-11-15).
+// "Corrida de rua" não tem imagem; "Jogging" tem.
+const paginaDaModalidade: Record<string, string> = {
+  Corrida: "Jogging",
+  Caminhada: "Caminhada",
+  Tênis: "Tênis",
+  Natação: "Natação",
+  Academia: "Academia de ginástica",
+  Bike: "Ciclismo",
+  Dança: "Dança",
+};
+
+/**
+ * Foto para um esporte: a da modalidade (genérica, não do lugar onde o casal pratica). Sem
+ * modalidade conhecida ("Outro"), tenta a página com o nome do item (ex.: "Vôlei", "Surfe").
+ */
+export async function fotoDoEsporte(modalidade: string | null, titulo: string): Promise<{ url: string; credito?: string } | undefined> {
+  const paginas = [modalidade ? paginaDaModalidade[modalidade] : undefined, limpar(titulo)].filter((p): p is string => Boolean(p));
+  try {
+    for (const pagina of paginas) {
+      const achada = await paginaExata(pagina);
+      if (achada) return achada;
+    }
+  } catch {
+    // Sem foto não é erro: o item fica com a capa colorida
   }
   return undefined;
 }

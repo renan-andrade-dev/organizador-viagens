@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { caminhoMiniatura } from "./fotos";
 import { membroAtual } from "./membro";
-import { fotoDoLugar } from "./wikipedia";
+import { fotoDoEsporte, fotoDoLugar } from "./wikipedia";
 import { criarClienteServidor } from "./supabase/servidor";
 import type { ItemStatus, ItemTipo } from "./types";
 
@@ -111,8 +111,14 @@ export async function criarItem(_anterior: EstadoFormulario, fd: FormData): Prom
   const lido = lerFormulario(fd);
   if (!lido.linha) return { erro: lido.erro };
 
-  // Viagem já nasce com uma foto do lugar (Wikipedia), se houver. Rolês e esportes raramente têm página lá.
-  const foto = lido.linha.tipo === "viagem" ? await fotoDoLugar(lido.linha.titulo, lido.linha.local) : undefined;
+  // Viagem já nasce com uma foto do lugar e esporte com uma da modalidade (Wikipedia), se houver.
+  // Rolês e eventos raramente têm página lá: ficam com o botão na galeria.
+  const foto =
+    lido.linha.tipo === "viagem"
+      ? await fotoDoLugar(lido.linha.titulo, lido.linha.local)
+      : lido.linha.tipo === "esporte"
+        ? await fotoDoEsporte(lido.linha.categoria, lido.linha.titulo)
+        : undefined;
 
   const supabase = await criarClienteServidor();
   const linha = { ...lido.linha, sugerido_por: membro.pessoa };

@@ -210,7 +210,13 @@ export function DetalheItem({ item, hoje, eu }: { item: Item; hoje: string; eu: 
           </Secao>
         )}
 
-        <GaleriaFotos itemId={item.id} fotos={item.fotos ?? []} capaFotoId={item.capaFotoId} fotoDoLugar={item.capaExterna} />
+        <GaleriaFotos
+          itemId={item.id}
+          fotos={item.fotos ?? []}
+          capaFotoId={item.capaFotoId}
+          fotoDoLugar={item.capaExterna}
+          esporte={item.tipo === "esporte"}
+        />
 
         {/* Viagem feita: o roteiro e a mala ficam como registro (se foram usados); o orçamento fecha a conta */}
         {item.tipo === "viagem" && item.status === "feito" && (

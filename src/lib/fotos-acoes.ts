@@ -2,7 +2,7 @@
 
 import { CAMINHO_FOTO, caminhoMiniatura } from "./fotos";
 import { membroAtual } from "./membro";
-import { fotoDoLugar } from "./wikipedia";
+import { fotoDoEsporte, fotoDoLugar } from "./wikipedia";
 import { criarClienteServidor } from "./supabase/servidor";
 
 type Resultado = { erro?: string; ok?: boolean };
@@ -35,15 +35,21 @@ export async function registrarFoto(itemId: string, foto: { caminho: string; lar
   return { ok: true };
 }
 
-/** Procura na Wikipedia uma foto do lugar e deixa como capa (até o casal enviar uma foto própria) */
+/**
+ * Procura na Wikipedia uma foto para a capa: do lugar (viagem, rolê, evento) ou da modalidade
+ * (esporte: uma foto de tênis, e não da cidade onde fica a quadra).
+ */
 export async function buscarFotoDoLugar(itemId: string): Promise<Resultado> {
   await membroAtual();
   const supabase = await criarClienteServidor();
-  const { data: item } = await supabase.from("itens").select("titulo, local").eq("id", itemId).maybeSingle();
+  const { data: item } = await supabase.from("itens").select("tipo, titulo, local, categoria").eq("id", itemId).maybeSingle();
   if (!item) return { erro: "Item não encontrado." };
 
-  const foto = await fotoDoLugar(item.titulo, item.local);
-  if (!foto) return { erro: "Não achei uma foto desse lugar na Wikipedia. Dá para enviar uma de vocês." };
+  const esporte = item.tipo === "esporte";
+  const foto = esporte ? await fotoDoEsporte(item.categoria, item.titulo) : await fotoDoLugar(item.titulo, item.local);
+  if (!foto) {
+    return { erro: `Não achei uma foto ${esporte ? "desse esporte" : "desse lugar"} na Wikipedia. Dá para enviar uma de vocês.` };
+  }
 
   const { error } = await supabase.from("itens").update({ capa_externa: foto.url, capa_externa_credito: foto.credito ?? null }).eq("id", itemId);
   return error ? { erro: "Não deu para salvar a foto do lugar agora." } : { ok: true };
