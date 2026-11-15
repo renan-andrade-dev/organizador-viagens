@@ -1,4 +1,5 @@
 import type { Foto } from "./fotos";
+import type { LinhaOrcamento, MalaItem, RoteiroItem } from "./viagem";
 
 export type ItemTipo = "viagem" | "role" | "evento" | "esporte";
 
@@ -66,6 +67,10 @@ export interface Item {
   impressoes?: Partial<Record<Pessoa, string>>;
   /** Só viagens */
   mala?: { total: number; prontos: number };
+  /** Planejamento da viagem (só vem carregado na tela de detalhe) */
+  malaItens?: MalaItem[];
+  roteiro?: RoteiroItem[];
+  orcamento?: LinhaOrcamento[];
   /** Instagram, site, ingresso, Google Maps... */
   links: string[];
   sugeridoPor?: Pessoa;

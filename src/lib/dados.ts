@@ -2,6 +2,7 @@ import "server-only";
 import { connection } from "next/server";
 import { urlFoto, type Foto } from "./fotos";
 import type { Item, ItemStatus, ItemTipo, Pessoa } from "./types";
+import type { CategoriaOrcamento } from "./viagem";
 import { criarClienteServidor } from "./supabase/servidor";
 
 // Leitura dos itens no Supabase. Quem garante que só o casal lê são as regras do banco (RLS).
@@ -9,7 +10,9 @@ import { criarClienteServidor } from "./supabase/servidor";
 // "fotos!fotos_item_id_fkey": há duas ligações entre itens e fotos (fotos do item e a foto de capa); aqui são as fotos do item
 const CAMPOS = "*, opinioes(pessoa, nota, texto), mala_itens(pronto), fotos!fotos_item_id_fkey(count), capa:fotos!itens_capa_fk(caminho)";
 // No detalhe vêm também as fotos em si
-const CAMPOS_DETALHE = `${CAMPOS}, galeria:fotos!fotos_item_id_fkey(id, caminho, largura, altura, ordem, criado_em)`;
+const CAMPOS_DETALHE =
+  `${CAMPOS}, galeria:fotos!fotos_item_id_fkey(id, caminho, largura, altura, ordem, criado_em)` +
+  ", mala_lista:mala_itens(id, descricao, pronto, ordem), roteiro(id, dia, hora, descricao, ordem), orcamento(categoria, previsto, gasto)";
 
 type Linha = {
   id: string;
@@ -38,6 +41,9 @@ type Linha = {
   capa: { caminho: string } | null;
   capa_externa: string | null;
   capa_externa_credito: string | null;
+  mala_lista?: { id: string; descricao: string; pronto: boolean; ordem: number }[];
+  roteiro?: { id: string; dia: number; hora: string | null; descricao: string; ordem: number }[];
+  orcamento?: { categoria: CategoriaOrcamento; previsto: number | null; gasto: number | null }[];
   galeria?: { id: string; caminho: string; largura: number | null; altura: number | null; ordem: number; criado_em: string }[];
 };
 
@@ -76,6 +82,18 @@ function paraItem(l: Linha): Item {
     capaGrandeUrl: l.capa ? urlFoto(l.capa.caminho) : opcional(l.capa_externa),
     capaFotoId: opcional(l.capa_foto_id),
     capaExterna: l.capa_externa ? { url: l.capa_externa, credito: opcional(l.capa_externa_credito) } : undefined,
+    malaItens: l.mala_lista
+      ?.sort((a, b) => a.ordem - b.ordem)
+      .map((m) => ({ id: m.id, descricao: m.descricao, pronto: m.pronto })),
+    roteiro: l.roteiro
+      ?.sort((a, b) => a.dia - b.dia || (a.hora ?? "99").localeCompare(b.hora ?? "99") || a.ordem - b.ordem)
+      // "09:30:00" → "09:30"
+      .map((r) => ({ id: r.id, dia: r.dia, hora: r.hora?.slice(0, 5), descricao: r.descricao })),
+    orcamento: l.orcamento?.map((o) => ({
+      categoria: o.categoria,
+      previsto: o.previsto !== null ? Number(o.previsto) : undefined,
+      gasto: o.gasto !== null ? Number(o.gasto) : undefined,
+    })),
     fotos: l.galeria
       ?.sort((a, b) => a.ordem - b.ordem || a.criado_em.localeCompare(b.criado_em))
       .map((f) => ({

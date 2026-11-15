@@ -8,6 +8,7 @@ import { CapaItem } from "./capa-item";
 import { GaleriaFotos } from "./galeria-fotos";
 import { MinhaOpiniao } from "./minha-opiniao";
 import { Numero } from "./numero";
+import { Mala, Orcamento, Roteiro } from "./planejamento-viagem";
 
 
 const nomeStatus: Record<ItemStatus, string> = {
@@ -131,6 +132,7 @@ export function DetalheItem({ item, hoje, eu }: { item: Item; hoje: string; eu: 
     .join(" · ");
   const lista = numeros(item, hoje, eu);
   const mostrarImpressoes = item.status === "feito" || item.impressoes;
+  const diasDaViagem = item.dataInicio && item.dataFim ? diasEntre(item.dataInicio, item.dataFim) + 1 : undefined;
 
   return (
     <main className="mx-auto max-w-xl pb-10 lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-10 lg:px-10 lg:py-10">
@@ -188,6 +190,15 @@ export function DetalheItem({ item, hoje, eu }: { item: Item; hoje: string; eu: 
           </div>
         )}
 
+        {/* Viagem ainda por fazer: o planejamento vem primeiro */}
+        {item.tipo === "viagem" && item.status !== "feito" && (
+          <>
+            <Mala itemId={item.id} itens={item.malaItens ?? []} />
+            <Roteiro itemId={item.id} itens={item.roteiro ?? []} inicio={item.dataInicio} dias={diasDaViagem} />
+            <Orcamento itemId={item.id} linhas={item.orcamento ?? []} feito={false} />
+          </>
+        )}
+
         {mostrarImpressoes && <Impressoes item={item} eu={eu} />}
 
         {item.notas && (
@@ -197,6 +208,16 @@ export function DetalheItem({ item, hoje, eu }: { item: Item; hoje: string; eu: 
         )}
 
         <GaleriaFotos itemId={item.id} fotos={item.fotos ?? []} capaFotoId={item.capaFotoId} fotoDoLugar={item.capaExterna} />
+
+        {/* Viagem feita: o roteiro e a mala ficam como registro (se foram usados); o orçamento fecha a conta */}
+        {item.tipo === "viagem" && item.status === "feito" && (
+          <>
+            {(item.roteiro?.length ?? 0) > 0 && (
+              <Roteiro itemId={item.id} itens={item.roteiro!} inicio={item.dataInicio} dias={diasDaViagem} />
+            )}
+            <Orcamento itemId={item.id} linhas={item.orcamento ?? []} feito />
+          </>
+        )}
 
         {item.links.length > 0 && (
           <Secao titulo="Links">
