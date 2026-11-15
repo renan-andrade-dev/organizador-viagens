@@ -8,10 +8,10 @@ import { nomeTipo } from "@/lib/tipos";
 import type { Item, ItemStatus, ItemTipo } from "@/lib/types";
 import { CapaItem } from "./capa-item";
 
-const abas: { status: ItemStatus; label: string; vazio: string }[] = [
-  { status: "planejado", label: "Em breve", vazio: "Nada planejado por enquanto." },
-  { status: "quero_ir", label: "Quero ir", vazio: "A lista de desejos está vazia." },
-  { status: "feito", label: "Feitos", vazio: "Ainda não tem nada feito por aqui." },
+const abas: { status: ItemStatus; label: string; vazio: string; convite: string }[] = [
+  { status: "planejado", label: "Em breve", vazio: "Nada planejado por enquanto.", convite: "Marcar alguma coisa" },
+  { status: "quero_ir", label: "Quero ir", vazio: "A lista de desejos está vazia.", convite: "Guardar uma ideia" },
+  { status: "feito", label: "Feitos", vazio: "Ainda não tem nada feito por aqui.", convite: "Registrar algo que já fizeram" },
 ];
 
 const ordemTipos: ItemTipo[] = ["viagem", "role", "evento", "esporte"];
@@ -149,7 +149,19 @@ export function LinhaDoTempo({ itens }: { itens: Item[] }) {
         aria-label={atual ? undefined : "Deixamos pra lá"}
       >
         {lista.length === 0 ? (
-          <p className="py-6 text-center text-ink-2">{atual?.vazio ?? "Nada por aqui."}</p>
+          <div className="flex flex-col items-center gap-3 py-6">
+            <p className="text-center text-ink-2">{atual?.vazio ?? "Nada por aqui."}</p>
+            {/* Só na aba vazia: com itens na lista, o botão + da barra já resolve */}
+            {atual && daAba.length === 0 && (
+              <Link
+                href={`/novo?status=${atual.status}`}
+                className="flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-dashed border-line px-4 text-sm font-bold text-ink no-underline transition-colors hover:border-link"
+              >
+                <span aria-hidden="true" className="text-lg leading-none text-link">+</span>
+                {atual.convite}
+              </Link>
+            )}
+          </div>
         ) : aba === "planejado" || aba === "feito" ? (
           <ol className="flex flex-col">
             {lista.map((item, i) => (

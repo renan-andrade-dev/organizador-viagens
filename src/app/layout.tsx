@@ -24,9 +24,13 @@ export const metadata: Metadata = {
   description: "Nossas viagens, rolês e eventos.",
   // Site privado: não aparecer no Google
   robots: { index: false, follow: false },
+  // iPhone: ao adicionar à tela de início, abre como app (sem a barra do Safari)
+  appleWebApp: { capable: true, title: "R & I", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
+  // Usa a tela inteira no modo app; as margens de segurança (entalhe, barra de gestos) são tratadas no CSS
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#fff9f4" },
     { media: "(prefers-color-scheme: dark)", color: "#0b1020" },

@@ -116,22 +116,25 @@ export function FormularioItem({
   acao,
   cancelar,
   rodape,
+  statusInicial,
 }: {
   /** Item existente (editar); vazio para criar */
   item?: Item;
   acao: Acao;
   cancelar: string;
   rodape?: React.ReactNode;
+  /** Status já escolhido ao criar (vem dos atalhos das listas vazias) */
+  statusInicial?: ItemStatus;
 }) {
   const [estado, enviar, salvando] = useActionState(acao, {});
   const [, iniciar] = useTransition();
 
   const [tipo, setTipo] = useState<ItemTipo | "">(item?.tipo ?? "");
   const [titulo, setTitulo] = useState(item?.titulo ?? "");
-  const [status, setStatus] = useState<ItemStatus>(item?.status ?? "quero_ir");
+  const [status, setStatus] = useState<ItemStatus>(item?.status ?? statusInicial ?? "quero_ir");
   const [quando, setQuando] = useState<Quando>(quandoInicial(item));
   // Editando, os detalhes já vêm abertos; criando, só se pedir (ou se voltar erro)
-  const [detalhes, setDetalhes] = useState(Boolean(item));
+  const [detalhes, setDetalhes] = useState(Boolean(item) || statusInicial === "planejado" || statusInicial === "feito");
   const [categoria, setCategoria] = useState(item?.categoria ?? "");
   const [faixa, setFaixa] = useState(item?.faixaPreco ? String(item.faixaPreco) : "");
 

@@ -28,6 +28,7 @@
   --map-visited: #c6e6e2;
   --map-route: #005f73;
   --map-glow: transparent;
+  --map-park: #c9ddb5;
   color-scheme: light;
 }
 
@@ -56,6 +57,7 @@
   --map-visited: #0a9396;
   --map-route: #7fd8d9;
   --map-glow: rgba(46, 196, 198, 0.75);
+  --map-park: #22402f;
   color-scheme: dark;
 }
 
@@ -108,7 +110,7 @@
   /* As cores do mapa são lidas pelo JavaScript (components/mapa/estilo.ts). O Tailwind descarta
      variáveis que nenhum CSS usa, então elas são referenciadas aqui. */
   .maplibregl-map {
-    --cores-do-mapa: var(--map-land) var(--map-neighbor) var(--map-visited) var(--map-route) var(--map-glow);
+    --cores-do-mapa: var(--map-land) var(--map-neighbor) var(--map-visited) var(--map-route) var(--map-glow) var(--map-park);
   }
 
   /* Pin selecionado fica por cima dos outros */

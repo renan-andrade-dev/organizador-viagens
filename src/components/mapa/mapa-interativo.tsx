@@ -29,8 +29,8 @@ const nomeStatus: Record<ItemStatus, string> = {
   descartado: "Deixamos pra lá",
 };
 
-// Zoom ao focar um item: no estado de SP os rolês ficam todos na capital, então aproxima mais
-const zoomFoco: Record<Visao, number> = { brasil: 5.2, mundo: 3.5, sp: 9.5 };
+// Zoom ao focar um item: no estado de SP os rolês ficam todos na capital, então aproxima até ver as ruas
+const zoomFoco: Record<Visao, number> = { brasil: 5.2, mundo: 3.5, sp: 14 };
 
 const ordemStatus: Record<ItemStatus, number> = { planejado: 0, feito: 1, quero_ir: 2, descartado: 3 };
 
@@ -149,11 +149,11 @@ export function MapaInterativo({ itens, itemInicial }: { itens: Item[]; itemInic
         pitchWithRotate: false,
         renderWorldCopies: false,
         minZoom: 0.5,
-        // Sem mapa de ruas por enquanto: além disso só sobraria cor lisa
-        maxZoom: 10.5,
+        // De perto entra o mapa de ruas (ver camadasDeRuas em estilo.ts)
+        maxZoom: 16.5,
       });
       // Crédito no alto: embaixo ficam os cards e a barra de navegação
-      mapa.addControl(new lib.AttributionControl({ compact: true, customAttribution: "IBGE · Natural Earth" }), "top-right");
+      mapa.addControl(new lib.AttributionControl({ compact: true, customAttribution: "IBGE · Natural Earth · OpenFreeMap © OpenMapTiles © OpenStreetMap" }), "top-right");
       mapa.touchZoomRotate.disableRotation();
       mapa.on("error", (e) => console.error("mapa:", e.error));
       mapa.on("load", () => {
@@ -210,7 +210,8 @@ export function MapaInterativo({ itens, itemInicial }: { itens: Item[]; itemInic
     if (!item?.coordenadas) return;
     pronto.mapa.flyTo({
       center: item.coordenadas,
-      zoom: Math.max(pronto.mapa.getZoom(), zoomFoco[visaoDoItem(item)]),
+      // Viagem dentro de SP (uma cidade) não precisa chegar ao nível das ruas
+      zoom: Math.max(pronto.mapa.getZoom(), item.tipo === "viagem" && visaoDoItem(item) === "sp" ? 9.5 : zoomFoco[visaoDoItem(item)]),
       padding: margens(),
       duration: 1400,
       essential: true,

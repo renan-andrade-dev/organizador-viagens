@@ -56,7 +56,7 @@ function redirecionar(url: URL, resposta: NextResponse) {
 export const config = {
   matcher: [
     // Tudo, menos arquivos estáticos (JS/CSS, imagens, contornos do mapa e o worker do MapLibre)
-    // e o keep-alive do Supabase, que a Vercel chama sem login
-    "/((?!_next/static|_next/image|favicon.ico|geo/|maplibre-gl-worker.mjs|api/manter-ativo|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    // o keep-alive do Supabase, que a Vercel chama sem login, e o manifesto do app (o navegador o busca sem sessão)
+    "/((?!_next/static|_next/image|favicon.ico|geo/|maplibre-gl-worker.mjs|api/manter-ativo|manifest.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };

@@ -1,4 +1,4 @@
-import type { FilterSpecification, Map as MapaLib, StyleSpecification } from "maplibre-gl";
+import type { ExpressionSpecification, FilterSpecification, LayerSpecification, Map as MapaLib, StyleSpecification } from "maplibre-gl";
 import { CASA } from "@/lib/mapa";
 
 /** Cores do mapa lidas dos tokens CSS (mudam com o tema claro/escuro) */
@@ -15,6 +15,8 @@ export function lerCores() {
     destaque: v("--accent"),
     primaria: v("--primary"),
     contorno: v("--surface"),
+    texto: v("--ink-2"),
+    parque: v("--map-park"),
   };
 }
 
@@ -30,11 +32,76 @@ const filtroPaises = (v: Visitados) =>
 const filtroEstados = (v: Visitados) => ["in", ["get", "uf"], ["literal", v.estados]] as FilterSpecification;
 const NENHUM: Visitados = { estados: [], paises: [] };
 
+/**
+ * Mapa de ruas (OpenFreeMap, grátis e sem chave; dados do OpenStreetMap), desenhado com as cores do
+ * site. Só aparece de perto (a partir do zoom ~9,5), então as visões Brasil e Mundo não baixam nada.
+ */
+function camadasDeRuas(cores: Cores): LayerSpecification[] {
+  const nome: ExpressionSpecification = ["coalesce", ["get", "name:pt"], ["get", "name"]];
+  const texto = { "text-color": cores.texto, "text-halo-color": cores.terra, "text-halo-width": 1.4 };
+  return [
+    { id: "ruas-agua", type: "fill", source: "ruas", "source-layer": "water", minzoom: 9, paint: { "fill-color": cores.fundo } },
+    { id: "ruas-parques", type: "fill", source: "ruas", "source-layer": "park", minzoom: 10, paint: { "fill-color": cores.parque, "fill-opacity": 0.5 } },
+    {
+      id: "ruas-menores",
+      type: "line",
+      source: "ruas",
+      "source-layer": "transportation",
+      minzoom: 12.5,
+      filter: ["in", ["get", "class"], ["literal", ["tertiary", "minor", "service"]]],
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": cores.fundo, "line-width": ["interpolate", ["linear"], ["zoom"], 12.5, 0.4, 14, 1.4, 16, 5] },
+    },
+    {
+      id: "ruas-principais",
+      type: "line",
+      source: "ruas",
+      "source-layer": "transportation",
+      minzoom: 9.5,
+      filter: ["in", ["get", "class"], ["literal", ["motorway", "trunk", "primary", "secondary"]]],
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": cores.fundo, "line-width": ["interpolate", ["linear"], ["zoom"], 9.5, 0.5, 12, 1.6, 14, 3.5, 16, 9] },
+    },
+    {
+      id: "ruas-nomes",
+      type: "symbol",
+      source: "ruas",
+      "source-layer": "transportation_name",
+      minzoom: 14,
+      layout: { "symbol-placement": "line", "text-field": nome, "text-font": ["Noto Sans Regular"], "text-size": 11 },
+      paint: texto,
+    },
+    {
+      id: "ruas-bairros",
+      type: "symbol",
+      source: "ruas",
+      "source-layer": "place",
+      minzoom: 11,
+      filter: ["in", ["get", "class"], ["literal", ["suburb", "neighbourhood", "quarter"]]],
+      layout: { "text-field": nome, "text-font": ["Noto Sans Bold"], "text-size": 11, "text-transform": "uppercase", "text-letter-spacing": 0.12, "text-max-width": 7 },
+      paint: texto,
+    },
+    {
+      id: "ruas-cidades",
+      type: "symbol",
+      source: "ruas",
+      "source-layer": "place",
+      minzoom: 8.5,
+      maxzoom: 13,
+      filter: ["in", ["get", "class"], ["literal", ["city", "town"]]],
+      layout: { "text-field": nome, "text-font": ["Noto Sans Bold"], "text-size": 13, "text-max-width": 7 },
+      paint: texto,
+    },
+  ];
+}
+
 /** Estilo inicial; os visitados entram depois, com aplicarVisitados (os dados podem mudar sem recriar o mapa) */
 export function estiloBase(cores: Cores): StyleSpecification {
   return {
     version: 8,
+    glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
     sources: {
+      ruas: { type: "vector", url: "https://tiles.openfreemap.org/planet" },
       mundo: { type: "geojson", data: "/geo/mundo.json" },
       brasil: { type: "geojson", data: "/geo/brasil-uf.json" },
       sp: { type: "geojson", data: "/geo/sp.json" },
@@ -71,6 +138,7 @@ export function estiloBase(cores: Cores): StyleSpecification {
         paint: { "fill-color": cores.visitado },
       },
       { id: "estados-borda", type: "line", source: "brasil", paint: { "line-color": cores.fundo, "line-width": 1.2 } },
+      ...camadasDeRuas(cores),
       // Cidade de São Paulo: linha fina e discreta, só para orientar onde ficam os rolês
       {
         id: "capital",
@@ -130,6 +198,14 @@ export function aplicarCores(mapa: MapaLib, cores: Cores) {
   mapa.setPaintProperty("estados-brilho", "line-color", cores.brilho);
   mapa.setPaintProperty("estados-visitados", "fill-color", cores.visitado);
   mapa.setPaintProperty("estados-borda", "line-color", cores.fundo);
+  mapa.setPaintProperty("ruas-agua", "fill-color", cores.fundo);
+  mapa.setPaintProperty("ruas-parques", "fill-color", cores.parque);
+  mapa.setPaintProperty("ruas-menores", "line-color", cores.fundo);
+  mapa.setPaintProperty("ruas-principais", "line-color", cores.fundo);
+  for (const camada of ["ruas-nomes", "ruas-bairros", "ruas-cidades"]) {
+    mapa.setPaintProperty(camada, "text-color", cores.texto);
+    mapa.setPaintProperty(camada, "text-halo-color", cores.terra);
+  }
   mapa.setPaintProperty("capital", "line-color", cores.rota);
   mapa.setPaintProperty("cidade-casa", "line-color", cores.rota);
   mapa.setPaintProperty("casa", "circle-color", cores.primaria);
