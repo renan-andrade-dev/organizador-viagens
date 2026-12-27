@@ -1,0 +1,47 @@
+# Segunda proteção contra a pausa do Supabase grátis (pausa depois de ~7 dias sem uso).
+# A primeira é o Schedule da Vercel (vercel.json → /api/manter-ativo). Esta roda no GitHub,
+# por outro caminho: chama direto a função public.manter_ativo() do banco.
+# Se falhar, o GitHub manda e-mail para quem alterou este arquivo por último: é o alarme.
+#
+# Precisa de dois "Repository secrets" (Settings > Secrets and variables > Actions):
+#   SUPABASE_URL                     endereço do projeto (https://<ref>.supabase.co)
+#   SUPABASE_PUBLISHABLE_KEY         a chave publishable (a mesma do site)
+# Ficam em segredo só para o endereço do projeto não aparecer no repositório público.
+
+name: Manter o Supabase ativo
+
+on:
+  schedule:
+    # Todo dia às 09:00 UTC (06:00 em Brasília), em horário diferente do Schedule da Vercel
+    - cron: "0 9 * * *"
+  # Botão "Run workflow" na aba Actions, para testar na hora
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  acordar-banco:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Chamar a função manter_ativo
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "::error::Faltam os secrets SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY"
+            exit 1
+          fi
+          # 3 tentativas: uma falha de rede passageira não deve disparar o alarme
+          for tentativa in 1 2 3; do
+            resposta=$(curl -sS --max-time 30 -w " (HTTP %{http_code})" -X POST \
+              "$SUPABASE_URL/rest/v1/rpc/manter_ativo" \
+              -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+              -H "Content-Type: application/json" -d '{}') && \
+              case "$resposta" in *"(HTTP 200)") echo "Banco respondeu: $resposta"; exit 0 ;; esac
+            echo "Tentativa $tentativa falhou: $resposta"
+            sleep 30
+          done
+          echo "::error::O Supabase não respondeu. Ele pode estar pausado: confira o painel e clique em Resume project."
+          exit 1
