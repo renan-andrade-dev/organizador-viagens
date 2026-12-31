@@ -47,9 +47,13 @@ export function EntrarComPasskey({ para }: { para?: string }) {
         <IconDigital />
         {entrando ? "Confirmando…" : "Entrar com digital ou rosto"}
       </button>
-      <p role="alert" aria-live="polite" className="text-sm font-medium text-dot-evento empty:hidden">
-        {erro}
-      </p>
+      {erro ? (
+        <p role="alert" className="text-sm font-medium text-dot-evento">
+          {erro}
+        </p>
+      ) : (
+        <p className="text-center text-xs text-ink-2">Primeira vez? Entre com a senha e ative em Conta.</p>
+      )}
       <div aria-hidden="true" className="flex items-center gap-3 text-xs font-semibold uppercase tracking-wide text-ink-2/70">
         <span className="h-px flex-1 bg-line" />
         ou com a senha
