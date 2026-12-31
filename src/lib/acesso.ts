@@ -80,3 +80,10 @@ export async function sair() {
   await supabase.auth.signOut();
   redirect("/entrar");
 }
+
+/** Sai da conta em todos os aparelhos (celular perdido ou roubado). Quem estiver logado em outro lugar cai no login. */
+export async function sairDeTodos() {
+  const supabase = await criarClienteServidor();
+  await supabase.auth.signOut({ scope: "global" });
+  redirect("/entrar");
+}

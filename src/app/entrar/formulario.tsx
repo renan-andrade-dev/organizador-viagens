@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { entrar, type EstadoEntrar } from "@/lib/acesso";
+import { EntrarComPasskey } from "./entrar-com-passkey";
 
 const campo =
   "min-h-13 w-full rounded-2xl border border-line bg-surface px-4 text-base text-ink placeholder:text-ink-2/60 focus:border-link focus:outline-none";
@@ -10,6 +11,8 @@ export function FormularioEntrar({ para }: { para?: string }) {
   const [estado, acao, enviando] = useActionState<EstadoEntrar, FormData>(entrar, {});
 
   return (
+    <div className="flex flex-col gap-4">
+    <EntrarComPasskey para={para} />
     <form action={acao} className="flex flex-col gap-4">
       {para && <input type="hidden" name="para" value={para} />}
 
@@ -44,5 +47,6 @@ export function FormularioEntrar({ para }: { para?: string }) {
         {enviando ? "Entrando…" : "Entrar"}
       </button>
     </form>
+    </div>
   );
 }
