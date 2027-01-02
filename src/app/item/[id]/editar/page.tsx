@@ -6,7 +6,7 @@ import { CabecalhoFormulario } from "@/components/cabecalho";
 import { FormularioItem } from "@/components/formulario-item";
 import { AppShell } from "@/components/navegacao";
 import { buscarItem } from "@/lib/dados";
-import { atualizarItem, excluirItem } from "@/lib/itens-acoes";
+import { atualizarItem } from "@/lib/itens-acoes";
 
 export const metadata: Metadata = { title: "Editar · Renan & Ingrid" };
 
@@ -22,7 +22,7 @@ async function Conteudo({ params }: { params: PageProps<"/item/[id]/editar">["pa
         item={item}
         acao={atualizarItem.bind(null, item.id)}
         cancelar={`/item/${item.id}`}
-        rodape={<BotaoExcluir titulo={item.titulo} acao={excluirItem.bind(null, item.id)} />}
+        rodape={<BotaoExcluir id={item.id} titulo={item.titulo} />}
       />
     </>
   );

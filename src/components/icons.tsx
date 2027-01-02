@@ -198,6 +198,12 @@ export const IconEditar = (p: IconProps) => (
   </Fino>
 );
 
+export const IconLixeira = (p: IconProps) => (
+  <Fino {...p}>
+    <path d="M4 6.5h14M8.5 6.5V4h5v2.5M6 6.5l.8 11.5h8.4L16 6.5M9.5 10v4.5M12.5 10v4.5" />
+  </Fino>
+);
+
 export const IconFechar = (p: IconProps) => (
   <Fino {...p}>
     <path d="M6 6l10 10M16 6L6 16" />

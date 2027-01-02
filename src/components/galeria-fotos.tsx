@@ -153,24 +153,27 @@ export function GaleriaFotos({
       {/* Foto do lugar (Wikipedia): capa de quem ainda não tem foto própria como capa */}
       {!capaFotoId &&
         (fotoDoLugar ? (
-          <p className="text-[13px] text-ink-2">
-            A capa é uma foto {de}, da{" "}
-            {fotoDoLugar.credito ? (
-              <a href={fotoDoLugar.credito} target="_blank" rel="noopener noreferrer">
-                Wikipedia
-              </a>
-            ) : (
-              "Wikipedia"
-            )}
-            . Para usar uma de vocês, abra a foto e toque em “Usar como capa”.{" "}
-            <button type="button" disabled={ocupado} onClick={() => acao(() => trocarFotoDoLugar(itemId))} className="font-extrabold text-link">
-              {ocupado ? "Trocando…" : "Trocar por outra"}
-            </button>
-            {" · "}
-            <button type="button" disabled={ocupado} onClick={() => acao(() => removerFotoDoLugar(itemId))} className="font-extrabold text-link">
-              Tirar a foto {de}
-            </button>
-          </p>
+          <div className="flex flex-col gap-2.5">
+            <p className="text-[13px] text-ink-2">
+              A capa é uma foto {de}, da{" "}
+              {fotoDoLugar.credito ? (
+                <a href={fotoDoLugar.credito} target="_blank" rel="noopener noreferrer">
+                  Wikipedia
+                </a>
+              ) : (
+                "Wikipedia"
+              )}
+              .{fotos.length > 0 && " Para usar uma de vocês, abra a foto e toque em “Usar como capa”."}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" disabled={ocupado} onClick={() => acao(() => trocarFotoDoLugar(itemId))} className={botaoPequeno}>
+                {ocupado ? "Um instante…" : "Trocar foto"}
+              </button>
+              <button type="button" disabled={ocupado} onClick={() => acao(() => removerFotoDoLugar(itemId))} className={botaoPequeno}>
+                Tirar foto
+              </button>
+            </div>
+          </div>
         ) : (
           <button
             type="button"

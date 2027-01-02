@@ -4,6 +4,7 @@ import { contagemRegressiva, diasEntre, mesCurto, nota, periodo, preco, valorCur
 import { corTipo, nomeStatus } from "@/lib/tipos";
 import type { Item, ItemStatus, ItemTipo, Pessoa } from "@/lib/types";
 import { AcaoStatus } from "./acao-status";
+import { BotaoExcluir } from "./botao-excluir";
 import { CapaItem } from "./capa-item";
 import { botaoPrimario, botaoSecundario, cartaoLeve } from "./estilos";
 import { GaleriaFotos } from "./galeria-fotos";
@@ -193,27 +194,28 @@ export function DetalheItem({ item, hoje, eu }: { item: Item; hoje: string; eu: 
         </header>
 
         {/* Ações: barra fixa embaixo no celular; no computador, logo abaixo do título */}
-        <div className="fixed inset-x-0 bottom-0 z-10 flex gap-2 border-t border-line bg-bg/95 px-[18px] pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-sm lg:static lg:order-none lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
-          {/* Com três ações, Editar e Mapa viram botões redondos só com ícone no celular */}
+        <div className="fixed inset-x-0 bottom-0 z-10 flex gap-2 border-t border-line bg-bg/95 px-[18px] pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-sm lg:static lg:order-none lg:flex-wrap lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+          {/* Com várias ações, Editar e Mapa viram botões redondos só com ícone no celular */}
           <Link
             href={`/item/${item.id}/editar`}
             aria-label={temAcao ? "Editar" : undefined}
-            className={`${botaoSecundario} ${temAcao ? "w-12 flex-none px-0! sm:w-auto sm:px-5!" : "flex-1"}`}
+            className={`${botaoSecundario} ${temAcao ? "w-12 flex-none px-0! sm:w-auto sm:px-5!" : "flex-1 px-3!"}`}
           >
             <IconEditar size={20} className="flex-none" />
             <span className={temAcao ? "sr-only sm:not-sr-only" : ""}>Editar</span>
           </Link>
+          <BotaoExcluir id={item.id} titulo={item.titulo} soIcone />
           {item.coordenadas && (
             <Link
               href={`/mapa?item=${item.id}`}
               aria-label={temAcao ? "Ver no mapa" : undefined}
-              className={temAcao ? `${botaoSecundario} w-12 flex-none px-0! sm:w-auto sm:px-5!` : `${botaoPrimario} flex-[1.4]`}
+              className={temAcao ? `${botaoSecundario} w-12 flex-none px-0! sm:w-auto sm:px-5!` : `${botaoPrimario} flex-[1.4] whitespace-nowrap px-3!`}
             >
               <IconMapaFino size={20} className="flex-none" />
               <span className={temAcao ? "sr-only sm:not-sr-only" : ""}>Ver no mapa</span>
             </Link>
           )}
-          <AcaoStatus item={item} hoje={hoje} className="flex-1 whitespace-nowrap px-4" />
+          <AcaoStatus item={item} hoje={hoje} className="min-w-0 flex-1 whitespace-nowrap px-2! lg:min-w-44" />
         </div>
 
         {lista.length > 0 && (
