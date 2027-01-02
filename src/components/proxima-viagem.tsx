@@ -1,18 +1,11 @@
 import Link from "next/link";
 import { ideiaDe } from "@/lib/casal";
-import { diaCurto, diasEntre, periodo } from "@/lib/datas";
-import { corTipo, nomeTipo } from "@/lib/tipos";
-import type { Item, ItemTipo } from "@/lib/types";
+import { diaCurto, diasEntre, mesPorExtenso, periodo } from "@/lib/datas";
+import { corTipo, nomeTipo, ordemTipos } from "@/lib/tipos";
+import type { Item } from "@/lib/types";
 import { CapaItem } from "./capa-item";
 import { IconTipo } from "./icons";
 import { Miniatura, valorItem } from "./linha-item";
-
-const chamada: Record<ItemTipo, string> = {
-  viagem: "Próxima viagem",
-  role: "Próximo rolê",
-  evento: "Próximo evento",
-  esporte: "Próximo esporte",
-};
 
 /** Selo redondo da contagem: "7 dias", "1 dia", "hoje", "agora" (viagem em andamento) */
 function Selo({ hoje, data }: { hoje: string; data: string }) {
@@ -22,7 +15,7 @@ function Selo({ hoje, data }: { hoje: string; data: string }) {
     <span
       role="img"
       aria-label={dias > 0 ? `faltam ${numero} ${rotulo}` : dias === 0 ? "é hoje" : "em andamento"}
-      className="absolute -bottom-6 right-3.5 flex size-[70px] flex-col items-center justify-center rounded-full border-[3px] border-surface bg-selo text-on-selo"
+      className="absolute right-4 top-4 flex size-[70px] flex-col items-center justify-center rounded-full border-[3px] border-surface bg-selo text-on-selo"
     >
       <b className={`font-display leading-none ${rotulo ? "text-2xl" : "text-lg"}`}>{numero}</b>
       {rotulo && <span className="mt-0.5 text-[10px] font-extrabold uppercase tracking-[0.05em]">{rotulo}</span>}
@@ -30,45 +23,112 @@ function Selo({ hoje, data }: { hoje: string; data: string }) {
   );
 }
 
-/** Destaque da Início: o próximo compromisso marcado, de qualquer tipo */
-export function ProximoCompromisso({ item, hoje }: { item: Item; hoje: string }) {
-  const Icone = IconTipo[item.tipo];
-  const quando = item.dataFim ? periodo(item.dataInicio!, item.dataFim) : diaCurto(item.dataInicio!);
-  const linha = [quando, item.local, valorItem(item)].filter(Boolean).join(" · ");
-
+/** Cartão grande da Início: a foto ocupa tudo e o texto vai por cima, sobre um degradê escuro */
+function Destaque({
+  item,
+  chamada,
+  linha,
+  botao,
+  alto = false,
+  children,
+}: {
+  item: Item;
+  chamada: string;
+  linha: string;
+  botao?: string;
+  alto?: boolean;
+  children?: React.ReactNode;
+}) {
   return (
     <Link
       href={`/item/${item.id}`}
-      aria-label={`${chamada[item.tipo]}: ${item.titulo}`}
-      className="group mx-5 block overflow-hidden rounded-3xl border border-line bg-surface text-ink no-underline shadow-card lg:mx-0"
+      aria-label={`${chamada}: ${item.titulo}`}
+      className={`pressionavel group relative mx-5 block overflow-hidden rounded-[26px] no-underline shadow-card lg:mx-0 lg:h-[400px] ${alto ? "h-[372px]" : "h-[246px]"}`}
     >
-      <div className="relative">
-        <CapaItem item={item} inicial={false} className="block h-[146px] w-full lg:h-[230px]" />
-        <span
-          className={`absolute left-3.5 top-3.5 inline-flex items-center gap-[5px] rounded-full bg-surface px-[11px] py-[5px] text-xs font-extrabold ${corTipo[item.tipo].texto}`}
-        >
-          <Icone size={13} strokeWidth={1.8} />
-          {[nomeTipo[item.tipo], item.categoria].filter(Boolean).join(" · ")}
-        </span>
-        <Selo hoje={hoje} data={item.dataInicio!} />
-      </div>
-      <div className="px-[18px] pb-4 pt-3.5">
-        <p className="pr-20 text-[11px] font-extrabold uppercase tracking-[0.08em] text-ink-3">Próximo compromisso</p>
-        <p className="mb-1 mt-[3px] font-display text-[22px] leading-tight text-balance group-hover:underline">{item.titulo}</p>
-        <p className="text-sm text-ink-2">{linha}</p>
-      </div>
+      <CapaItem
+        item={{ ...item, capaUrl: item.capaGrandeUrl ?? item.capaUrl }}
+        inicial={false}
+        className="absolute inset-0 size-full"
+      />
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 bg-linear-to-b from-transparent from-30% via-[#2b171f]/60 via-62% to-[#2b171f]/90 dark:via-black/55 dark:to-black/85"
+      />
+      {children}
+      <span className="absolute inset-x-5 bottom-[18px] flex flex-col items-start text-white">
+        <span className="text-[11px] font-extrabold uppercase tracking-[0.08em]">{chamada}</span>
+        <span className="my-[3px] line-clamp-2 font-display text-[28px] leading-[1.15] text-balance group-hover:underline">{item.titulo}</span>
+        {linha && <span className="text-sm">{linha}</span>}
+        {botao && (
+          <span className="mt-3 flex h-11 items-center rounded-full bg-surface px-[18px] text-sm font-extrabold text-ink">{botao}</span>
+        )}
+      </span>
     </Link>
   );
 }
 
-export function SemProximoCompromisso() {
+/** Destaque da Início: o próximo compromisso marcado, de qualquer tipo */
+export function ProximoCompromisso({ item, hoje }: { item: Item; hoje: string }) {
+  const Icone = IconTipo[item.tipo];
+  const quando = item.dataFim ? periodo(item.dataInicio!, item.dataFim) : diaCurto(item.dataInicio!);
+
   return (
-    <section className="mx-5 flex flex-col items-start gap-1 rounded-3xl border border-line bg-surface p-5 shadow-card lg:mx-0 lg:p-7">
-      <p className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-ink-3">Próximo compromisso</p>
-      <p className="font-display text-[22px] leading-tight">Nada marcado por enquanto.</p>
-      <Link href="/lista?status=quero_ir" className="mt-1 flex min-h-11 items-center text-[13px] font-extrabold no-underline">
-        Escolher algo da nossa lista
-      </Link>
+    <Destaque item={item} chamada="Próximo compromisso" linha={[quando, item.local, valorItem(item)].filter(Boolean).join(" · ")}>
+      <span
+        className={`absolute left-4 top-4 inline-flex items-center gap-[5px] rounded-full bg-surface px-3 py-1.5 text-xs font-extrabold ${corTipo[item.tipo].texto}`}
+      >
+        <Icone size={13} strokeWidth={1.8} />
+        {[nomeTipo[item.tipo], item.categoria].filter(Boolean).join(" · ")}
+      </span>
+      <Selo hoje={hoje} data={item.dataInicio!} />
+    </Destaque>
+  );
+}
+
+/** Sem nada marcado: uma lembrança do que já fizeram, sorteada a cada visita */
+export function Lembranca({ item }: { item: Item }) {
+  return (
+    <Destaque
+      item={item}
+      chamada="Uma lembrança de vocês"
+      linha={[item.local, item.dataInicio && mesPorExtenso(item.dataInicio)].filter(Boolean).join(" · ")}
+      botao="Relembrar"
+      alto
+    />
+  );
+}
+
+/** Sem nada marcado e sem nada feito: uma ideia da lista de desejos em destaque */
+export function IdeiaEmDestaque({ item }: { item: Item }) {
+  return <Destaque item={item} chamada="Que tal tirar da lista?" linha={item.local ?? ""} botao="Planejar" alto />;
+}
+
+/** Atalhos coloridos para guardar algo novo, um por tipo */
+export function AtalhosTipos({ titulo }: { titulo: string }) {
+  return (
+    <section className="mt-[22px] px-5 lg:px-0" aria-labelledby="atalhos-tipos">
+      <h2 id="atalhos-tipos" className="mb-3 font-display text-xl">
+        {titulo}
+      </h2>
+      <ul className="grid grid-cols-4 gap-2 lg:gap-3">
+        {ordemTipos.map((tipo) => {
+          const Icone = IconTipo[tipo];
+          return (
+            <li key={tipo}>
+              <Link
+                href={`/novo?tipo=${tipo}`}
+                aria-label={`Guardar: ${nomeTipo[tipo]}`}
+                className={`pressionavel flex flex-col items-center gap-[7px] rounded-[20px] pb-[11px] pt-[13px] text-[13px] font-extrabold no-underline ${corTipo[tipo].fundo} ${corTipo[tipo].texto}`}
+              >
+                <span className="flex size-[42px] items-center justify-center rounded-full bg-white/70 dark:bg-white/5">
+                  <Icone size={22} />
+                </span>
+                {nomeTipo[tipo]}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }

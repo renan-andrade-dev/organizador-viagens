@@ -5,6 +5,16 @@
 const AVIAO =
   "M11 0 L-3 -2.2 L-7 -9 L-9.5 -9 L-7 -1.8 L-10 -1.4 L-11.5 -4 L-13 -4 L-12 0 L-13 4 L-11.5 4 L-10 1.4 L-7 1.8 L-9.5 9 L-7 9 L-3 2.2 Z";
 
+/** A rota pontilhada da logo, sozinha: enfeite do topo da Início, só no modo claro */
+export function RotaDecorativa({ className = "" }: { className?: string }) {
+  return (
+    <svg width="92" height="31" viewBox="0 0 126 42" aria-hidden="true" className={`pointer-events-none dark:hidden ${className}`}>
+      <path d="M4 36C30 8 70 4 104 18" fill="none" stroke="#c98b7a" strokeWidth="2.6" strokeLinecap="round" strokeDasharray=".1 7" opacity=".75" />
+      <path d={AVIAO} transform="translate(112 22) rotate(24) scale(.8)" fill="#c98b7a" />
+    </svg>
+  );
+}
+
 export function Logo({ tamanho = 46, className = "", rotulo }: { tamanho?: number; className?: string; rotulo?: string }) {
   const pequeno = tamanho < 60;
   return (

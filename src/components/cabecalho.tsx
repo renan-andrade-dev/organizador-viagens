@@ -3,9 +3,21 @@ import { IconFechar, IconPessoa } from "./icons";
 import { ThemeToggle } from "./theme-toggle";
 
 /** Topo das telas principais: linha pequena opcional, título em Playfair e, à direita, tema e conta */
-export function Cabecalho({ titulo, antes, depois }: { titulo: React.ReactNode; antes?: string; depois?: React.ReactNode }) {
+export function Cabecalho({
+  titulo,
+  antes,
+  depois,
+  enfeite,
+}: {
+  titulo: React.ReactNode;
+  antes?: string;
+  depois?: React.ReactNode;
+  /** Desenho discreto no canto de cima (Início) */
+  enfeite?: React.ReactNode;
+}) {
   return (
-    <header className="flex items-end justify-between gap-3 px-5 lg:px-0">
+    <header className="relative flex items-end justify-between gap-3 px-5 lg:px-0">
+      {enfeite}
       <div className="flex min-w-0 flex-col">
         {antes && <p className="text-xs font-extrabold uppercase tracking-[0.08em] text-ink-3">{antes}</p>}
         <h1 className="mt-0.5 font-display text-[32px] leading-[1.15] text-balance lg:text-[40px]">{titulo}</h1>

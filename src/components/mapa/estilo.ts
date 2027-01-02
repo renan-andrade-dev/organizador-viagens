@@ -10,7 +10,10 @@ export function lerCores() {
     fundo: v("--map-sea") || v("--bg"),
     terra: v("--map-land"),
     vizinhos: v("--map-neighbor"),
+    divisa: v("--map-border"),
+    fronteira: v("--map-border-neighbor"),
     visitado: v("--map-visited"),
+    visitadoPerto: v("--map-visited-near"),
     rota: v("--map-route"),
     brilho: v("--map-glow"),
     destaque: v("--accent"),
@@ -23,6 +26,22 @@ export function lerCores() {
 }
 
 type Cores = ReturnType<typeof lerCores>;
+
+/** Rosa firme de longe (o estado precisa saltar no mapa) e leve de perto (quando ocupa a tela toda).
+ * No claro, some no zoom das ruas, para os nomes ficarem legíveis. */
+const corVisitado = (cores: Cores): ExpressionSpecification => [
+  "interpolate",
+  ["linear"],
+  ["zoom"],
+  4,
+  cores.visitado,
+  6,
+  cores.visitadoPerto,
+  9,
+  cores.visitadoPerto,
+  11,
+  cores.claro ? cores.terra : cores.visitadoPerto,
+];
 
 const FLOR = "florzinha";
 // Ladrilho do padrão, em pixels de tela (MapLibre repete a imagem no mesmo tamanho em qualquer zoom)
@@ -58,7 +77,7 @@ function garantirFlor(mapa: MapaLib, cores: Cores) {
 
 /** Preenchimento dos visitados: florzinhas no claro, cinza liso no escuro */
 function preencherVisitados(mapa: MapaLib, cores: Cores) {
-  mapa.setPaintProperty("estados-visitados", "fill-color", cores.visitado);
+  mapa.setPaintProperty("estados-visitados", "fill-color", corVisitado(cores));
   mapa.setPaintProperty("paises-visitados", "fill-color", cores.visitado);
   if (cores.claro) garantirFlor(mapa, cores);
   const comFlor = cores.claro && mapa.hasImage(FLOR);
@@ -165,7 +184,7 @@ export function estiloBase(cores: Cores): StyleSpecification {
         filter: filtroPaises(NENHUM),
         paint: { "fill-color": cores.visitado },
       },
-      { id: "paises-borda", type: "line", source: "mundo", filter: SEM_BRASIL, paint: { "line-color": cores.fundo, "line-width": 0.6 } },
+      { id: "paises-borda", type: "line", source: "mundo", filter: SEM_BRASIL, paint: { "line-color": cores.fronteira, "line-width": 0.6 } },
       { id: "estados", type: "fill", source: "brasil", paint: { "fill-color": cores.terra } },
       {
         id: "estados-brilho",
@@ -179,7 +198,7 @@ export function estiloBase(cores: Cores): StyleSpecification {
         type: "fill",
         source: "brasil",
         filter: filtroEstados(NENHUM),
-        paint: { "fill-color": cores.visitado },
+        paint: { "fill-color": corVisitado(cores) },
       },
       // Florzinhas por cima do rosa liso (só no claro). De longe (visão Brasil) quase somem; de perto aparecem.
       {
@@ -188,9 +207,9 @@ export function estiloBase(cores: Cores): StyleSpecification {
         source: "brasil",
         filter: filtroEstados(NENHUM),
         layout: { visibility: "none" },
-        paint: { "fill-opacity": ["interpolate", ["linear"], ["zoom"], 3.5, 0.35, 6, 1] },
+        paint: { "fill-opacity": ["interpolate", ["linear"], ["zoom"], 3.5, 0.35, 6, 1, 9, 1, 10.5, 0] },
       },
-      { id: "estados-borda", type: "line", source: "brasil", paint: { "line-color": cores.fundo, "line-width": 1.2 } },
+      { id: "estados-borda", type: "line", source: "brasil", paint: { "line-color": cores.divisa, "line-width": 1 } },
       ...camadasDeRuas(cores),
       // Cidade de São Paulo: linha fina e discreta, só para orientar onde ficam os rolês
       {
@@ -246,11 +265,11 @@ export function aplicarVisitados(mapa: MapaLib, visitados: Visitados) {
 export function aplicarCores(mapa: MapaLib, cores: Cores) {
   mapa.setPaintProperty("fundo", "background-color", cores.fundo);
   mapa.setPaintProperty("paises", "fill-color", cores.vizinhos);
-  mapa.setPaintProperty("paises-borda", "line-color", cores.fundo);
+  mapa.setPaintProperty("paises-borda", "line-color", cores.fronteira);
   mapa.setPaintProperty("estados", "fill-color", cores.terra);
   mapa.setPaintProperty("estados-brilho", "line-color", cores.brilho);
   preencherVisitados(mapa, cores);
-  mapa.setPaintProperty("estados-borda", "line-color", cores.fundo);
+  mapa.setPaintProperty("estados-borda", "line-color", cores.divisa);
   mapa.setPaintProperty("ruas-agua", "fill-color", cores.fundo);
   mapa.setPaintProperty("ruas-parques", "fill-color", cores.parque);
   mapa.setPaintProperty("ruas-menores", "line-color", cores.fundo);

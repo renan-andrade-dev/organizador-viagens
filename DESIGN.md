@@ -18,7 +18,7 @@ Todas as cores são tokens em `src/app/globals.css` (`:root` para o claro, `[dat
 | Texto (`--ink` / `--ink-2`) | `#4A3A40` / `#6E5A61` | `#ECEAE6` / `#BAB6B0` |
 | Botão principal (`--primary`) | café `#5C4B51` | `#ECEAE6` |
 | Links e textos de destaque (`--link`) | framboesa `#A8326C` | areia `#D9CBB8` |
-| Nome na saudação (`--nome`) | `#C2407F` | areia |
+| Nome na saudação e "&" da marca (`--nome`) | vinho `#7A2443` | areia |
 | Botão + e selo (`--accent`) | rosa `#E89BB0` | areia |
 
 **Regra do claro: rosa como fundo, framboesa como texto.** Rosa claro sobre creme não tem leitura. Texto sobre fundo rosa claro usa `#B23873`.
@@ -54,6 +54,21 @@ Cada tipo tem fundo pastel e texto escuro do mesmo tom (contraste AA). No escuro
   - Abaixo de ~60 px sai sem o avião e com traço mais grosso.
 - **Selo "N dias"** da contagem regressiva.
 - **Florzinhas** nos estados visitados, só no mapa claro. São sutis: um tom acima do preenchimento, mais visíveis de perto.
+
+## Início
+
+O destaque é sempre uma foto grande com o texto por cima, e a tela nunca fica vazia:
+
+1. Há algo marcado: próximo compromisso, com o selo da contagem.
+2. Nada marcado: uma lembrança do que já foi feito, sorteada a cada visita.
+3. Nada feito ainda: uma ideia da lista.
+
+Abaixo, os atalhos coloridos dos quatro tipos. "Em breve" só aparece quando há algo além do destaque. A rota pontilhada no topo é só do modo claro.
+
+## Mapa
+
+- **Claro**: mar lavanda `#D6D2EF`, Brasil creme `#FFFAF4`, divisas `#B9A3AD` e estados visitados em rosa, que clareia ao aproximar.
+- **Escuro**: tons de grafite, com os visitados um tom acima.
 
 ## Navegação
 

@@ -83,7 +83,7 @@ export function MapaPrevia({ itens }: { itens: Item[] }) {
               </g>
             </pattern>
           </defs>
-          <g className="fill-map-land stroke-line" strokeWidth="0.8">
+          <g className="fill-map-land stroke-map-border dark:stroke-line" strokeWidth="0.8">
             {estados.map((e) => (
               <path
                 key={e.uf}

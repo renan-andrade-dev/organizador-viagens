@@ -12,7 +12,7 @@ Cada item passa por três estados, **Quero ir → Planejado → Feito**, e no fi
 
 <table>
   <tr>
-    <td align="center"><img src="docs/prints/inicio-celular-claro.png" width="250" alt="Tela inicial no celular, modo claro"><br><sub>Início: próximo compromisso, sugestão e o que vem aí</sub></td>
+    <td align="center"><img src="docs/prints/inicio-celular-claro.png" width="250" alt="Tela inicial no celular, modo claro"><br><sub>Início: próximo compromisso, atalhos e o que vem aí</sub></td>
     <td align="center"><img src="docs/prints/inicio-celular-escuro.png" width="250" alt="Tela inicial no celular, modo escuro"><br><sub>O mesmo, no modo escuro</sub></td>
     <td align="center"><img src="docs/prints/novo-celular-claro.png" width="250" alt="Formulário de novo item"><br><sub>Cadastro rápido: tipo, nome e status bastam</sub></td>
   </tr>
@@ -40,7 +40,7 @@ Três visões (Brasil, Mundo e São Paulo) com voo animado entre elas. Os estado
 
 - **Quatro tipos de item** num modelo só (viagem, rolê, evento, esporte), o que permite listar, filtrar e mapear tudo junto.
 - **Cadastro rápido**: tipo, nome e status bastam; o resto fica em "Mais detalhes". A busca de lugar preenche bairro, cidade, estado e a posição no mapa.
-- **Início** com o próximo compromisso em contagem regressiva, uma sugestão sorteada da lista de desejos e os próximos planos.
+- **Início** com o próximo compromisso em contagem regressiva ou, sem nada marcado, uma lembrança do que já fizemos; atalhos para guardar cada tipo de ideia, uma sugestão da lista e os próximos planos.
 - **Nossa lista**: o centro de controle, com tudo separado por tipo (com contagem), filtro de status, busca por nome ou lugar e ordenação. Os filtros ficam no endereço da página.
 - **Planejamento de viagem**: checklist de mala, roteiro dia a dia e orçamento previsto × gasto por categoria.
 - **Memórias**: fotos por item, o texto de cada um e nota em estrelas nos rolês. A opinião do outro só aparece depois que você registra a sua, para um não influenciar o outro.

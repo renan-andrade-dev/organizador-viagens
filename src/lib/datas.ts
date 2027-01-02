@@ -44,6 +44,12 @@ export function dataPorExtenso(data: string): string {
   return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
+/** "Outubro de 2026" (aceita AAAA-MM-DD e AAAA-MM) */
+export function mesPorExtenso(data: string): string {
+  const texto = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" }).format(utc(`${data.slice(0, 7)}-01`));
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
 /** "nov" */
 export function mesCurto(data: string): string {
   return new Intl.DateTimeFormat("pt-BR", { month: "short", timeZone: "UTC" })

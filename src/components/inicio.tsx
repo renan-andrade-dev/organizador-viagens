@@ -4,15 +4,17 @@ import { Cabecalho } from "./cabecalho";
 import { IconMais, IconSeta } from "./icons";
 import { LinhaItem } from "./linha-item";
 import { MapaPrevia, UltimosFeitos } from "./painel-lateral";
-import { ProximoCompromisso, SemProximoCompromisso, Sugestao } from "./proxima-viagem";
+import { RotaDecorativa } from "./logo";
+import { AtalhosTipos, IdeiaEmDestaque, Lembranca, ProximoCompromisso, Sugestao } from "./proxima-viagem";
 
-/** Tela Início: saudação, próximo compromisso, sugestão e "Em breve". No computador, mapa e últimos feitos ao lado. */
+/** Tela Início: saudação, destaque (próximo compromisso ou uma lembrança), atalhos por tipo, sugestão e "Em breve". No computador, mapa e últimos feitos ao lado. */
 export function Inicio({
   itens,
   hoje,
   nome,
   data,
   sugestao,
+  lembranca,
 }: {
   itens: Item[];
   hoje: string;
@@ -20,21 +22,23 @@ export function Inicio({
   /** "Domingo, 15 de novembro" */
   data: string;
   sugestao?: Item;
+  /** Algo já feito, para o destaque quando não há nada marcado */
+  lembranca?: Item;
 }) {
   // Próximo compromisso marcado, de qualquer tipo (viagem em andamento também conta)
   const marcados = itens
     .filter((i) => i.status === "planejado" && i.dataInicio && (i.dataFim ?? i.dataInicio) >= hoje)
     .sort((a, b) => a.dataInicio!.localeCompare(b.dataInicio!));
   const proximo = marcados[0];
-  // Em breve: o que está marcado, por data; o que está planejado sem dia vem depois
+  // Em breve: o que vem depois do destaque, por data; o que está planejado sem dia fica no fim
   const semDia = itens.filter((i) => i.status === "planejado" && !i.dataInicio);
-  const emBreve = [...marcados, ...semDia].slice(0, 3);
-  const totalPlanejados = itens.filter((i) => i.status === "planejado").length;
+  const emBreve = [...marcados.slice(1), ...semDia].slice(0, 3);
 
   return (
     <>
       <Cabecalho
         antes={data}
+        enfeite={<RotaDecorativa className="absolute -top-4 right-6 lg:hidden" />}
         titulo={
           <>
             Oi, <span className="font-hand text-nome">{nome}</span>
@@ -49,35 +53,36 @@ export function Inicio({
             <DiarioEmBranco />
           ) : (
             <>
-              {proximo ? <ProximoCompromisso item={proximo} hoje={hoje} /> : <SemProximoCompromisso />}
-              {sugestao && (
-                <div className="mt-3">
+              {proximo ? (
+                <ProximoCompromisso item={proximo} hoje={hoje} />
+              ) : lembranca ? (
+                <Lembranca item={lembranca} />
+              ) : (
+                sugestao && <IdeiaEmDestaque item={sugestao} />
+              )}
+
+              <AtalhosTipos titulo={proximo ? "Guardar uma ideia" : "Qual vai ser a próxima?"} />
+
+              {sugestao && (proximo || lembranca) && (
+                <div className="mt-4">
                   <Sugestao item={sugestao} />
                 </div>
               )}
 
-              <section className="mt-5 flex flex-col px-5 lg:mt-6 lg:px-0" aria-labelledby="em-breve">
-                <div className="mb-1 flex items-baseline justify-between gap-3">
-                  <h2 id="em-breve" className="font-display text-xl">
-                    Em breve
-                  </h2>
-                  <Link
-                    href="/lista?status=planejado"
-                    className="flex min-h-11 items-center gap-1 text-[13px] font-extrabold no-underline"
-                  >
-                    {totalPlanejados > emBreve.length ? "ver tudo na Nossa lista" : "Nossa lista"}
-                    <IconSeta size={14} strokeWidth={1.8} />
-                  </Link>
-                </div>
-                {emBreve.length === 0 ? (
-                  <Link
-                    href="/novo?status=planejado"
-                    className="flex min-h-14 items-center justify-center gap-2 rounded-[20px] border border-dashed border-line text-sm font-bold text-ink no-underline transition-colors hover:border-link"
-                  >
-                    <IconMais size={16} className="text-link" />
-                    Nada marcado ainda. Marcar alguma coisa
-                  </Link>
-                ) : (
+              {emBreve.length > 0 && (
+                <section className="mt-5 flex flex-col px-5 lg:mt-6 lg:px-0" aria-labelledby="em-breve">
+                  <div className="mb-1 flex items-baseline justify-between gap-3">
+                    <h2 id="em-breve" className="font-display text-xl">
+                      Em breve
+                    </h2>
+                    <Link
+                      href="/lista?status=planejado"
+                      className="flex min-h-11 items-center gap-1 text-[13px] font-extrabold no-underline"
+                    >
+                      Nossa lista
+                      <IconSeta size={14} strokeWidth={1.8} />
+                    </Link>
+                  </div>
                   <ul className="flex flex-col gap-2">
                     {emBreve.map((item) => (
                       <li key={item.id}>
@@ -85,8 +90,8 @@ export function Inicio({
                       </li>
                     ))}
                   </ul>
-                )}
-              </section>
+                </section>
+              )}
             </>
           )}
         </div>

@@ -22,7 +22,7 @@
   /* Textos pequenos em rosa (links, item ativo da navegação) */
   --link: #a8326c;
   /* Nome na saudação */
-  --nome: #c2407f;
+  --nome: #7a2443;
   /* Rosa de fundo: botão + e estrelas */
   --accent: #e89bb0;
   --on-accent: #ffffff;
@@ -66,17 +66,22 @@
   --sombra-flutuante: 0 14px 34px -16px rgba(190, 150, 200, 0.55);
   --sombra-leve: 0 4px 14px -8px rgba(214, 140, 170, 0.4);
 
-  --map-sea: #f4f1fb;
-  --map-land: #f6eeea;
-  --map-neighbor: #faf5f2;
-  --map-visited: #f7c6d3;
-  --map-route: #c06a8e;
+  /* Mar lavanda, Brasil creme e divisas marcadas: sem isso o mapa claro fica apagado */
+  --map-sea: #d6d2ef;
+  --map-land: #fffaf4;
+  --map-neighbor: #ebe6ef;
+  --map-border: #b9a3ad;
+  --map-border-neighbor: #cfc8dd;
+  --map-visited: #ee9db5;
+  /* De perto o estado ocupa a tela toda: rosa mais leve */
+  --map-visited-near: #fadce4;
+  --map-route: #9c2f5c;
   --map-glow: transparent;
   --map-park: #e0ece4;
   /* Florzinhas dos estados visitados (só no claro) */
-  --map-flor-fundo: #f7c6d3;
+  --map-flor-fundo: #ee9db5;
   /* Flor só um tom acima do rosa dos visitados: delicada, quase textura */
-  --map-flor: #eeaabd;
+  --map-flor: #f2b9c9;
   /* Véu atrás das janelas */
   --veu: rgb(60 36 46 / 0.38);
   /* Estrelas da nota */
@@ -138,7 +143,10 @@
   --map-sea: #16151a;
   --map-land: #26252a;
   --map-neighbor: #1c1b20;
+  --map-border: #16151a;
+  --map-border-neighbor: #16151a;
   --map-visited: #3b3a40;
+  --map-visited-near: #3b3a40;
   --map-route: #8f8a84;
   --map-glow: transparent;
   --map-park: #23282a;
@@ -196,6 +204,7 @@
   --color-map-land: var(--map-land);
   --color-map-visited: var(--map-visited);
   --color-map-route: var(--map-route);
+  --color-map-border: var(--map-border);
 
   --font-sans: var(--font-nunito);
   --font-display: var(--font-playfair);
@@ -401,16 +410,20 @@
   }
 
   .maplibregl-map {
-    --cores-do-mapa: var(--map-sea) var(--map-land) var(--map-neighbor) var(--map-visited) var(--map-route) var(--map-glow) var(--map-park)
+    --cores-do-mapa: var(--map-sea) var(--map-land) var(--map-neighbor) var(--map-border) var(--map-border-neighbor) var(--map-visited) var(--map-visited-near) var(--map-route) var(--map-glow) var(--map-park)
       var(--map-flor-fundo) var(--map-flor);
   }
 
   /* Crédito do mapa no tom do site */
   .maplibregl-ctrl.maplibregl-ctrl-attrib {
     border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--ink-2);
+    /* !important: o CSS do MapLibre fica fora das camadas e venceria (caixa branca no escuro) */
+    background: var(--surface) !important;
+    color: var(--ink-2) !important;
     font-family: var(--font-nunito), sans-serif;
+  }
+  .maplibregl-ctrl-attrib-button {
+    background-color: transparent !important;
   }
   .maplibregl-ctrl-attrib a {
     color: var(--ink-2);

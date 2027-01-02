@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Nunito, Playfair_Display } from "next/font/google";
 import { ThemeProvider } from "next-themes";
+import { CorDaBarra } from "@/components/cor-da-barra";
 import "./globals.css";
 
 // Playfair Display nos títulos e números (itálico no nome da saudação); Nunito na interface
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full font-sans">
         <ThemeProvider attribute="data-theme" defaultTheme="system" enableSystem disableTransitionOnChange>
+          <CorDaBarra />
           {children}
         </ThemeProvider>
       </body>
