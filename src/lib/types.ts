@@ -59,6 +59,7 @@ export interface Item {
   /** Rolês: "Restaurante", "Bar", "Parque", "Trilha"... */
   categoria?: string;
   /** Rolês: faixa de preço de 1 a 4 ($ a $$$$) */
+  /** Saiu do formulário em 2027-01-01 (repetia o valor); aparece só nos rolês que já tinham */
   faixaPreco?: 1 | 2 | 3 | 4;
   /** Quanto custou de fato, depois de feito */
   gastoReal?: number;

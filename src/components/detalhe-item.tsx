@@ -148,7 +148,7 @@ const estiloSelo: Record<ItemStatus, string> = {
 
 export function DetalheItem({ item, hoje, eu }: { item: Item; hoje: string; eu: Pessoa }) {
   const q = quando(item);
-  const subtitulo = [item.local, item.faixaPreco && "$".repeat(item.faixaPreco), q, ideiaDe(item.sugeridoPor)]
+  const subtitulo = [item.local, item.tipo === "role" && item.faixaPreco && "$".repeat(item.faixaPreco), q, ideiaDe(item.sugeridoPor)]
     .filter(Boolean)
     .join(" · ");
   const lista = numeros(item, hoje, eu);

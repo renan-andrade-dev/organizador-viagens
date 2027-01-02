@@ -154,7 +154,6 @@ function Formulario({
   // Modalidade escrita à mão ("Boxe") volta como "Outro" + o texto
   const modalidadeEscrita = item?.tipo === "esporte" && item.categoria && !modalidades.includes(item.categoria) ? item.categoria : "";
   const [categoria, setCategoria] = useState(modalidadeEscrita ? "Outro" : (item?.categoria ?? ""));
-  const [faixa, setFaixa] = useState(item?.faixaPreco ? String(item.faixaPreco) : "");
 
   // Lugar
   const [local, setLocal] = useState(item?.local ?? "");
@@ -162,7 +161,6 @@ function Formulario({
     item?.coordenadas ? { pais: item.pais, uf: item.uf, coordenadas: item.coordenadas } : undefined,
   );
   const temPosicao = Boolean(lugar?.coordenadas);
-  const [busca, setBusca] = useState("");
   const [resultados, setResultados] = useState<Lugar[] | undefined>();
   const [erroBusca, setErroBusca] = useState<string>();
   const [buscando, iniciarBusca] = useTransition();
@@ -175,9 +173,9 @@ function Formulario({
     if (!tipo) return;
     setErroBusca(undefined);
     iniciarBusca(async () => {
-      const r = await buscarLugares(busca || titulo, tipo);
+      const r = await buscarLugares(local.trim() || titulo, tipo);
       setResultados(r.lugares);
-      setErroBusca(r.erro ?? (r.lugares?.length === 0 ? "Não achei esse lugar. Tente outro nome, ou escreva à mão abaixo." : undefined));
+      setErroBusca(r.erro ?? (r.lugares?.length === 0 ? "Não achei no mapa. Pode deixar escrito assim, ou tentar outro nome." : undefined));
     });
   }
 
@@ -186,7 +184,6 @@ function Formulario({
     setLocal(l.local);
     if (!titulo.trim()) setTitulo(l.titulo);
     setResultados(undefined);
-    setBusca("");
   }
 
   function aoEnviar(e: React.FormEvent<HTMLFormElement>) {
@@ -294,9 +291,9 @@ function Formulario({
 
           {/* Cadastro rápido: o resto fica recolhido, mas continua no formulário (nada se perde ao esconder) */}
           <div id="mais-detalhes" hidden={!detalhes} className={detalhes ? "surgir flex flex-col gap-6" : undefined}>
-          {/* 5. Onde */}
+          {/* 5. Onde: um campo só. O texto é salvo de qualquer jeito; a lupa acha o lugar e marca no mapa */}
           <div className="flex flex-col gap-1.5">
-            <Rotulo dica="para aparecer no mapa">Onde fica?</Rotulo>
+            <Rotulo dica="opcional">Onde fica?</Rotulo>
             {/* Sem lugar escolhido na busca, mantém o país/estado que o item já tinha */}
             <input type="hidden" name="pais" value={lugar?.pais ?? item?.pais ?? "BR"} />
             <input type="hidden" name="uf" value={lugar ? (lugar.uf ?? "") : (item?.uf ?? "")} />
@@ -305,6 +302,7 @@ function Formulario({
 
             {temPosicao && !resultados ? (
               <div className={`flex items-center gap-3 p-3 pl-4 ${cartaoLeve}`}>
+                <input type="hidden" name="local" value={local} />
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="flex-none text-link">
                   <path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" />
                   <circle cx="12" cy="10" r="2.5" />
@@ -327,25 +325,29 @@ function Formulario({
             ) : (
               <div className="flex gap-2">
                 <input
-                  type="search"
-                  value={busca}
-                  onChange={(e) => setBusca(e.target.value)}
+                  name="local"
+                  value={local}
+                  onChange={(e) => {
+                    setLocal(e.target.value);
+                    setErroBusca(undefined);
+                  }}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
                       e.preventDefault();
                       pesquisar();
                     }
                   }}
-                  placeholder={titulo ? `Buscar "${titulo}"` : "Nome do lugar ou endereço"}
+                  placeholder={tipo === "viagem" ? "Ex.: Lençóis, BA" : "Nome do lugar, bairro ou cidade"}
+                  maxLength={120}
                   enterKeyHint="search"
-                  aria-label="Buscar o lugar"
+                  aria-label="Onde fica"
                   className={campo}
                 />
                 <button
                   type="button"
                   onClick={pesquisar}
-                  disabled={buscando || !(busca || titulo).trim()}
-                  aria-label="Buscar"
+                  disabled={buscando || !(local || titulo).trim()}
+                  aria-label="Achar no mapa"
                   className={`${botaoSecundario} flex-none px-4`}
                 >
                   {buscando ? "…" : <IconBusca size={18} />}
@@ -353,7 +355,13 @@ function Formulario({
               </div>
             )}
 
-            {erroBusca && <p className="text-sm text-ink-2">{erroBusca}</p>}
+            {erroBusca ? (
+              <p role="status" className="px-1 text-[13px] text-ink-2">
+                {erroBusca}
+              </p>
+            ) : (
+              !temPosicao && !resultados?.length && <p className="px-1 text-[13px] text-ink-2">Toque na lupa para marcar no mapa.</p>
+            )}
 
             {resultados && resultados.length > 0 && (
               <ul className={`surgir flex flex-col overflow-hidden ${cartaoLeve}`}>
@@ -367,21 +375,9 @@ function Formulario({
                 ))}
               </ul>
             )}
-
-            <label className="mt-1.5 flex flex-col gap-1.5">
-              <Rotulo dica="como aparece no site">Bairro ou cidade</Rotulo>
-              <input
-                name="local"
-                value={local}
-                onChange={(e) => setLocal(e.target.value)}
-                placeholder={tipo === "viagem" ? "Ex.: Lençóis, BA" : tipo === "esporte" ? "Ex.: Parque Villa-Lobos" : "Ex.: Pinheiros"}
-                maxLength={120}
-                className={campo}
-              />
-            </label>
           </div>
 
-          {/* 6. Rolê: categoria e preço */}
+          {/* 6. Modalidade (esporte) ou categoria (rolê) */}
           {tipo === "esporte" && (
             <div className="flex flex-col gap-2.5">
               <Opcoes
@@ -402,27 +398,17 @@ function Formulario({
           )}
 
           {tipo === "role" && (
-            <>
-              <Opcoes
-                nome="categoria"
-                rotulo="Categoria"
-                pequenas
-                valor={categoria}
-                aoMudar={(v) => setCategoria(v === categoria ? "" : v)}
-                opcoes={categorias.map((c) => ({ id: c, nome: c }))}
-              />
-              <Opcoes
-                nome="faixa_preco"
-                rotulo="Faixa de preço"
-                pequenas
-                valor={faixa}
-                aoMudar={(v) => setFaixa(v === faixa ? "" : v)}
-                opcoes={["1", "2", "3", "4"].map((n) => ({ id: n, nome: "$".repeat(Number(n)) }))}
-              />
-            </>
+            <Opcoes
+              nome="categoria"
+              rotulo="Categoria"
+              pequenas
+              valor={categoria}
+              aoMudar={(v) => setCategoria(v === categoria ? "" : v)}
+              opcoes={categorias.map((c) => ({ id: c, nome: c }))}
+            />
           )}
 
-          {/* 7. Valor, link e anotações */}
+          {/* 7. Valor. Gasto de verdade, link e anotações só na edição: o cadastro fica curto */}
           <label className="flex flex-col gap-1.5">
             <Rotulo dica="opcional">{rotuloValor[tipo]}</Rotulo>
             <input
@@ -434,7 +420,7 @@ function Formulario({
             />
           </label>
 
-          {status === "feito" && (
+          {item && status === "feito" && (
             <label className="flex flex-col gap-1.5">
               <Rotulo dica="opcional">Quanto gastaram de fato (R$)</Rotulo>
               <input
@@ -447,34 +433,38 @@ function Formulario({
             </label>
           )}
 
-          <label className="flex flex-col gap-1.5">
-            <Rotulo dica="opcional">Link</Rotulo>
-            <input
-              name="link"
-              type="text"
-              inputMode="url"
-              autoCapitalize="none"
-              autoCorrect="off"
-              defaultValue={item?.links[0]}
-              placeholder={tipo === "evento" ? "Onde comprar o ingresso" : tipo === "esporte" ? "Site da escola, academia ou quadra" : "Instagram, site, Google Maps"}
-              className={campo}
-            />
-          </label>
+          {item && (
+            <>
+              <label className="flex flex-col gap-1.5">
+                <Rotulo dica="opcional">Link</Rotulo>
+                <input
+                  name="link"
+                  type="text"
+                  inputMode="url"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  defaultValue={item?.links[0]}
+                  placeholder={tipo === "evento" ? "Onde comprar o ingresso" : tipo === "esporte" ? "Site da escola, academia ou quadra" : "Instagram, site, Google Maps"}
+                  className={campo}
+                />
+              </label>
 
-          <label className="flex flex-col gap-1.5">
-            <Rotulo dica="opcional">Anotações</Rotulo>
-            <textarea
-              name="notas"
-              rows={3}
-              defaultValue={item?.notas}
-              placeholder="Dicas, quem indicou, o que pedir…"
-              className={`${campo} py-3 leading-relaxed`}
-            />
-          </label>
+              <label className="flex flex-col gap-1.5">
+                <Rotulo dica="opcional">Anotações</Rotulo>
+                <textarea
+                  name="notas"
+                  rows={3}
+                  defaultValue={item?.notas}
+                  placeholder="Dicas, quem indicou, o que pedir…"
+                  className={`${campo} py-3 leading-relaxed`}
+                />
+              </label>
+            </>
+          )}
           </div>
 
           <div className="flex flex-col gap-3">
-            {!detalhes && <p className="px-1 text-[13px] text-ink-2">Basta isso para guardar. O resto dá para preencher depois.</p>}
+            {!detalhes && <p className="px-1 text-[13px] text-ink-2">Basta isso para guardar. O resto dá para preencher depois, no Editar.</p>}
             <button
               type="button"
               onClick={() => setDetalhes(!detalhes)}
@@ -484,7 +474,7 @@ function Formulario({
             >
               <span className="flex-none text-sm font-extrabold">{detalhes ? "Menos detalhes" : "Mais detalhes"}</span>
               <span className="truncate text-[13px] text-ink-2">
-                {detalhes ? "esconder ▴" : mostrarQuando ? "onde fica, valor, link ▾" : "onde fica, quando, valor, link ▾"}
+                {detalhes ? "esconder ▴" : mostrarQuando ? "onde fica, valor ▾" : "onde fica, quando, valor ▾"}
               </span>
             </button>
           </div>

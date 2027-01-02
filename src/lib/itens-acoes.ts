@@ -81,8 +81,6 @@ function lerFormulario(fd: FormData) {
   const url = link(texto(fd, "link"));
   if (url === "invalido") return { erro: "O link não parece um endereço de site." };
 
-  const faixa = Number(texto(fd, "faixa_preco"));
-
   return {
     linha: {
       tipo,
@@ -99,7 +97,6 @@ function lerFormulario(fd: FormData) {
       custo_estimado: custo,
       gasto_real: gasto,
       categoria: tipo === "role" ? texto(fd, "categoria") || null : tipo === "esporte" ? modalidade(fd) : null,
-      faixa_preco: tipo === "role" && faixa >= 1 && faixa <= 4 ? faixa : null,
       notas: texto(fd, "notas") || null,
       links: url ? [url] : [],
     },
