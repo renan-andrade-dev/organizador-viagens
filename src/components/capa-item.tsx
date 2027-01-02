@@ -50,7 +50,7 @@ export function CapaItem({
 }) {
   if (item.capaUrl) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={item.capaUrl} alt="" className={`object-cover ${className ?? ""}`} />;
+    return <img src={item.capaUrl} alt="" className={`object-cover ${item.tipo === "evento" ? "object-[50%_22%]" : ""} ${className ?? ""}`} />;
   }
 
   const letra = item.titulo.trim().charAt(0).toUpperCase();

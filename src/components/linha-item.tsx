@@ -51,7 +51,7 @@ export function Miniatura({
   const contorno = anel ? `ring-3 ${cor.anel}` : "";
   if (item.capaUrl) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={item.capaUrl} alt="" loading="lazy" className={`flex-none object-cover ${cor.fundo} ${contorno} ${className}`} />;
+    return <img src={item.capaUrl} alt="" loading="lazy" className={`flex-none object-cover ${item.tipo === "evento" ? "object-[50%_22%]" : ""} ${cor.fundo} ${contorno} ${className}`} />;
   }
   const Icone = IconTipo[item.tipo];
   return (

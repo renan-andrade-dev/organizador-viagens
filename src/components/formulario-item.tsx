@@ -43,7 +43,8 @@ const exemplosTitulo: Record<ItemTipo, string> = {
 };
 
 const categorias = ["Restaurante", "Bar", "Café", "Parque", "Mirante", "Trilha", "Museu", "Outro"];
-const modalidades = ["Corrida", "Caminhada", "Tênis", "Natação", "Academia", "Bike", "Dança", "Outro"];
+// Poucas e comuns; o resto entra em "Outro", que abre um campo para escrever (opcional)
+const modalidades = ["Corrida", "Caminhada", "Bike", "Academia", "Natação", "Tênis", "Dança", "Yoga", "Outro"];
 
 const rotuloValor: Record<ItemTipo, string> = {
   viagem: "Orçamento (R$)",
@@ -150,7 +151,9 @@ function Formulario({
     setEstadoVisto(estado);
     if (estado.erro) setDetalhes(true);
   }
-  const [categoria, setCategoria] = useState(item?.categoria ?? "");
+  // Modalidade escrita à mão ("Boxe") volta como "Outro" + o texto
+  const modalidadeEscrita = item?.tipo === "esporte" && item.categoria && !modalidades.includes(item.categoria) ? item.categoria : "";
+  const [categoria, setCategoria] = useState(modalidadeEscrita ? "Outro" : (item?.categoria ?? ""));
   const [faixa, setFaixa] = useState(item?.faixaPreco ? String(item.faixaPreco) : "");
 
   // Lugar
@@ -380,14 +383,22 @@ function Formulario({
 
           {/* 6. Rolê: categoria e preço */}
           {tipo === "esporte" && (
-            <Opcoes
-              nome="categoria"
-              rotulo="Modalidade"
-              pequenas
-              valor={categoria}
-              aoMudar={(v) => setCategoria(v === categoria ? "" : v)}
-              opcoes={modalidades.map((c) => ({ id: c, nome: c }))}
-            />
+            <div className="flex flex-col gap-2.5">
+              <Opcoes
+                nome="categoria"
+                rotulo="Modalidade"
+                pequenas
+                valor={categoria}
+                aoMudar={(v) => setCategoria(v === categoria ? "" : v)}
+                opcoes={modalidades.map((c) => ({ id: c, nome: c }))}
+              />
+              {categoria === "Outro" && (
+                <label className="flex flex-col gap-1.5">
+                  <Rotulo dica="opcional">Qual?</Rotulo>
+                  <input name="modalidade_outra" defaultValue={modalidadeEscrita} maxLength={40} placeholder="Ex.: Vôlei de praia" className={campo} />
+                </label>
+              )}
+            </div>
           )}
 
           {tipo === "role" && (

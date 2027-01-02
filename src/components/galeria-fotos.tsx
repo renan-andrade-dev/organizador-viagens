@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import type { Foto } from "@/lib/fotos";
+import type { ItemTipo } from "@/lib/types";
 import { buscarFotoDoLugar, definirCapa, excluirFoto, registrarFoto, removerCapa, removerFotoDoLugar, trocarFotoDoLugar } from "@/lib/fotos-acoes";
 import { prepararFoto } from "@/lib/imagem";
 import { criarClienteNavegador } from "@/lib/supabase/navegador";
@@ -15,17 +16,17 @@ export function GaleriaFotos({
   fotos,
   capaFotoId,
   fotoDoLugar,
-  esporte = false,
+  tipo,
 }: {
   itemId: string;
   fotos: Foto[];
   capaFotoId?: string;
   /** Foto da Wikipedia em uso (ou disponível para buscar) */
   fotoDoLugar?: { url: string; credito?: string };
-  /** Esporte usa uma foto da modalidade, não do lugar */
-  esporte?: boolean;
+  /** Esporte usa uma foto da modalidade e evento, a de quem se apresenta; os outros, a do lugar */
+  tipo: ItemTipo;
 }) {
-  const de = esporte ? "do esporte" : "do lugar";
+  const de = tipo === "esporte" ? "do esporte" : tipo === "evento" ? "do evento" : "do lugar";
   const router = useRouter();
   const janela = useRef<HTMLDialogElement>(null);
   const [aberta, setAberta] = useState(0);

@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { caminhoMiniatura } from "./fotos";
 import { membroAtual } from "./membro";
-import { fotoDoEsporte, fotoDoLugar } from "./wikipedia";
+import { fotoParaItem } from "./wikipedia";
 import { criarClienteServidor } from "./supabase/servidor";
 import type { ItemStatus, ItemTipo } from "./types";
 
@@ -98,7 +98,7 @@ function lerFormulario(fd: FormData) {
       mes_estimado: mesEstimado,
       custo_estimado: custo,
       gasto_real: gasto,
-      categoria: tipo === "role" || tipo === "esporte" ? texto(fd, "categoria") || null : null,
+      categoria: tipo === "role" ? texto(fd, "categoria") || null : tipo === "esporte" ? modalidade(fd) : null,
       faixa_preco: tipo === "role" && faixa >= 1 && faixa <= 4 ? faixa : null,
       notas: texto(fd, "notas") || null,
       links: url ? [url] : [],
@@ -106,19 +106,20 @@ function lerFormulario(fd: FormData) {
   };
 }
 
+/** Modalidade do esporte; em "Outro", vale o que a pessoa escreveu (se escreveu) */
+function modalidade(fd: FormData) {
+  const escolhida = texto(fd, "categoria");
+  const outra = escolhida === "Outro" ? texto(fd, "modalidade_outra").slice(0, 40).trim() : "";
+  return outra ? outra[0].toUpperCase() + outra.slice(1) : escolhida || null;
+}
+
 export async function criarItem(_anterior: EstadoFormulario, fd: FormData): Promise<EstadoFormulario> {
   const membro = await membroAtual();
   const lido = lerFormulario(fd);
   if (!lido.linha) return { erro: lido.erro };
 
-  // Viagem já nasce com uma foto do lugar e esporte com uma da modalidade (Wikipedia), se houver.
-  // Rolês e eventos raramente têm página lá: ficam com o botão na galeria.
-  const foto =
-    lido.linha.tipo === "viagem"
-      ? await fotoDoLugar(lido.linha.titulo, lido.linha.local)
-      : lido.linha.tipo === "esporte"
-        ? await fotoDoEsporte(lido.linha.categoria, lido.linha.titulo)
-        : undefined;
+  // O item já nasce com uma foto da Wikipedia (lugar, artista ou modalidade), só quando há certeza
+  const foto = await fotoParaItem(lido.linha);
 
   const supabase = await criarClienteServidor();
   const linha = { ...lido.linha, sugerido_por: membro.pessoa };
