@@ -102,6 +102,8 @@ export async function orcamentoSalvar(itemId: string, fd: FormData): Promise<Res
   }
 
   const supabase = await criarClienteServidor();
+  const { data: antes, error: erroAntes } = await supabase.from("orcamento").select("previsto, gasto").eq("item_id", itemId);
+  if (erroAntes) return FALHA;
   const preenchidas = linhas.filter((l) => l.previsto !== null || l.gasto !== null);
   const vazias = linhas.filter((l) => l.previsto === null && l.gasto === null).map((l) => l.categoria);
 
@@ -114,10 +116,11 @@ export async function orcamentoSalvar(itemId: string, fd: FormData): Promise<Res
     if (error) return FALHA;
   }
 
-  // Totais no item: só mexe no que foi detalhado aqui (categorias vazias não apagam o total digitado à mão)
+  // Totais no item: só mexe no que foi detalhado aqui (categorias vazias não apagam o total digitado à mão;
+  // mas se o total vinha daqui e tudo foi limpo, ele sai junto)
   const soma = (campo: "previsto" | "gasto") => {
     const valores = preenchidas.map((l) => l[campo]).filter((v): v is number => v !== null);
-    return valores.length ? Math.round(valores.reduce((a, b) => a + b, 0) * 100) / 100 : undefined;
+    return valores.length ? Math.round(valores.reduce((a, b) => a + b, 0) * 100) / 100 : antes?.some((l) => l[campo] !== null) ? null : undefined;
   };
   const totais = { custo_estimado: soma("previsto"), gasto_real: soma("gasto") };
   if (totais.custo_estimado !== undefined || totais.gasto_real !== undefined) {

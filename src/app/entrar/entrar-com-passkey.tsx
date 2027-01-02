@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { criarClienteNavegador } from "@/lib/supabase/navegador";
-import { aceitaPasskey, destinoSeguro, foiCancelado } from "@/lib/passkey";
+import { destinoSeguro } from "@/lib/destino";
+import { aceitaPasskey, foiCancelado } from "@/lib/passkey";
 import { botaoSecundario } from "@/components/estilos";
 
 /** Botão "Entrar com digital ou rosto". Só aparece em aparelhos que aceitam passkey. */

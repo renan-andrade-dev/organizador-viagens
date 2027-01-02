@@ -40,6 +40,8 @@ export function AcaoStatus({
   const router = useRouter();
   const [salvando, iniciar] = useTransition();
   const [erro, setErro] = useState<string>();
+  // Recria o formulário a cada abertura: o Next guarda a tela, e a janela ficava com a data de antes de um "Editar"
+  const [abertura, setAbertura] = useState(0);
 
   if (!acao) return null;
   const viagem = item.tipo === "viagem";
@@ -62,18 +64,29 @@ export function AcaoStatus({
     );
   }
 
-  // "Feito": sugere a data que já estava marcada (ou hoje, para rolês e eventos)
+  // "Feito": sugere a data que já estava marcada, se não for no futuro (ou hoje, para rolês e eventos)
   const feito = acao.proximo === "feito";
-  const inicio = item.dataInicio ?? (feito && !viagem ? hoje : undefined);
+  const marcada = feito && item.dataInicio && item.dataInicio > hoje ? undefined : item.dataInicio;
+  const inicio = marcada ?? (feito && !viagem ? hoje : undefined);
+  const fim = marcada && item.dataFim ? (feito && item.dataFim > hoje ? hoje : item.dataFim) : undefined;
 
   return (
     <>
-      <button type="button" onClick={() => janela.current?.showModal()} className={`${botaoPrimario} ${className}`}>
+      <button
+        type="button"
+        onClick={() => {
+          setErro(undefined);
+          setAbertura((n) => n + 1);
+          janela.current?.showModal();
+        }}
+        className={`${botaoPrimario} ${className}`}
+      >
         {acao.rotulo}
       </button>
 
       <dialog ref={janela} aria-labelledby="titulo-acao" className="folha">
         <form
+          key={abertura}
           onSubmit={(e) => {
             e.preventDefault();
             salvar(new FormData(e.currentTarget));
@@ -93,7 +106,7 @@ export function AcaoStatus({
             nome="data_inicio"
             nomeFim={viagem ? "data_fim" : undefined}
             inicial={inicio}
-            inicialFim={item.dataFim}
+            inicialFim={fim}
             rotulo={feito ? "Quando foram" : "Dia"}
             // Quem marca como feito não foi no futuro (a volta da viagem pode ser hoje, no máximo)
             max={feito ? hoje : undefined}

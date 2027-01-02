@@ -153,13 +153,16 @@ function Formulario({
   }
   // Modalidade escrita à mão ("Boxe") volta como "Outro" + o texto
   const modalidadeEscrita = item?.tipo === "esporte" && item.categoria && !modalidades.includes(item.categoria) ? item.categoria : "";
-  const [categoria, setCategoria] = useState(modalidadeEscrita ? "Outro" : (item?.categoria ?? ""));
+  const categoriaInicial = modalidadeEscrita ? "Outro" : (item?.categoria ?? "");
+  const [categoria, setCategoria] = useState(categoriaInicial);
 
   // Lugar
   const [local, setLocal] = useState(item?.local ?? "");
   const [lugar, setLugar] = useState<Pick<Lugar, "pais" | "uf" | "coordenadas"> | undefined>(
     item?.coordenadas ? { pais: item.pais, uf: item.uf, coordenadas: item.coordenadas } : undefined,
   );
+  // Sem lugar escolhido na busca, o país/estado de antes só vale enquanto o texto for o mesmo (senão o mapa pintaria o estado errado)
+  const regiao = lugar ?? (item && local.trim() === item.local ? item : undefined);
   const temPosicao = Boolean(lugar?.coordenadas);
   const [resultados, setResultados] = useState<Lugar[] | undefined>();
   const [erroBusca, setErroBusca] = useState<string>();
@@ -167,6 +170,8 @@ function Formulario({
 
   function escolherTipo(novo: ItemTipo) {
     setTipo(novo);
+    // A categoria é de cada tipo: sem isso, "Corrida" ia junto ao trocar de esporte para rolê
+    if (novo !== tipo) setCategoria(novo === item?.tipo ? categoriaInicial : "");
   }
 
   function pesquisar() {
@@ -294,9 +299,8 @@ function Formulario({
           {/* 5. Onde: um campo só. O texto é salvo de qualquer jeito; a lupa acha o lugar e marca no mapa */}
           <div className="flex flex-col gap-1.5">
             <Rotulo dica="opcional">Onde fica?</Rotulo>
-            {/* Sem lugar escolhido na busca, mantém o país/estado que o item já tinha */}
-            <input type="hidden" name="pais" value={lugar?.pais ?? item?.pais ?? "BR"} />
-            <input type="hidden" name="uf" value={lugar ? (lugar.uf ?? "") : (item?.uf ?? "")} />
+            <input type="hidden" name="pais" value={regiao?.pais ?? "BR"} />
+            <input type="hidden" name="uf" value={regiao?.uf ?? ""} />
             <input type="hidden" name="longitude" value={lugar?.coordenadas?.[0] ?? ""} />
             <input type="hidden" name="latitude" value={lugar?.coordenadas?.[1] ?? ""} />
 

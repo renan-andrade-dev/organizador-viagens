@@ -29,8 +29,3 @@ export function foiCancelado(erro: unknown) {
 export function codigoDoErro(erro: unknown) {
   return (erro as { code?: string } | null)?.code;
 }
-
-/** Só aceita caminhos internos (evita mandar para outro site depois do login) */
-export function destinoSeguro(para?: string) {
-  return para && para.startsWith("/") && !para.startsWith("//") && !para.startsWith("/\\") ? para : "/";
-}

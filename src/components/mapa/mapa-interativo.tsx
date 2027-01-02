@@ -33,6 +33,10 @@ function telaGrande() {
   return window.matchMedia("(min-width: 1024px)").matches;
 }
 
+// Ao focar um item no celular, ele fica no meio da parte livre (acima dos cards). É `offset`, e não `padding`:
+// o padding do flyTo fica guardado no mapa e somava com o da troca de visão, que abria longe demais.
+const deslocamento = (): [number, number] => (telaGrande() ? [0, 0] : [0, -111]);
+
 /** Espaço livre nas bordas do mapa: no celular, a lista de cards cobre a parte de baixo */
 function margens() {
   return telaGrande() ? 56 : { top: 28, right: 28, left: 28, bottom: 250 };
@@ -55,7 +59,7 @@ function Cartao({
   refItem: (el: HTMLLIElement | null) => void;
 }) {
   const fotos = item.totalFotos;
-  const info = [item.local, quando(item), fotos > 0 && `${fotos} fotos`].filter(Boolean).join(" · ");
+  const info = [item.local, quando(item), fotos > 0 && `${fotos} ${fotos === 1 ? "foto" : "fotos"}`].filter(Boolean).join(" · ");
   const valor = valorItem(item);
 
   return (
@@ -100,6 +104,8 @@ export function MapaInterativo({ itens, itemInicial, visaoInicial = "brasil" }: 
   const [visao, setVisao] = useState<Visao>(primeira);
   const [filtro, setFiltro] = useState<Filtro>("todos");
   const [selecionado, setSelecionado] = useState<string | undefined>(inicial?.id);
+  // Conta os toques: tocar de novo no mesmo item volta até ele, mesmo depois de arrastar o mapa
+  const [toques, setToques] = useState(0);
   const [pronto, setPronto] = useState<{ mapa: MapaLib; lib: Lib } | null>(null);
   const container = useRef<HTMLDivElement>(null);
   const cartoes = useRef(new Map<string, HTMLLIElement>());
@@ -212,12 +218,17 @@ export function MapaInterativo({ itens, itemInicial, visaoInicial = "brasil" }: 
       center: item.coordenadas,
       // Viagem dentro de SP (uma cidade) não precisa chegar ao nível das ruas
       zoom: Math.max(pronto.mapa.getZoom(), item.tipo === "viagem" && visaoDoItem(item) === "sp" ? 9.5 : zoomFoco[visaoDoItem(item)]),
-      padding: margens(),
+      offset: deslocamento(),
       duration: 1400,
       essential: true,
     });
     cartoes.current.get(selecionado)?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-  }, [pronto, selecionado, itens]);
+  }, [pronto, selecionado, toques, itens]);
+
+  function selecionar(id: string) {
+    setSelecionado(id);
+    setToques((n) => n + 1);
+  }
 
   function trocarVisao(nova: Visao) {
     setSelecionado(undefined);
@@ -225,7 +236,7 @@ export function MapaInterativo({ itens, itemInicial, visaoInicial = "brasil" }: 
   }
 
   const vazio =
-    visao === "mundo" && filtro !== "quero_ir" ? "Nenhuma viagem fora do Brasil por aqui ainda." : "Nada por aqui com esse filtro.";
+    filtro === "todos" ? "Nada marcado no mapa por aqui ainda." : "Nada por aqui com esse filtro.";
 
   return (
     <main
@@ -275,7 +286,7 @@ export function MapaInterativo({ itens, itemInicial, visaoInicial = "brasil" }: 
               mapa={pronto.mapa}
               item={item}
               selecionado={item.id === selecionado}
-              aoSelecionar={setSelecionado}
+              aoSelecionar={selecionar}
             />
           ))}
       </div>
@@ -293,7 +304,7 @@ export function MapaInterativo({ itens, itemInicial, visaoInicial = "brasil" }: 
                 key={item.id}
                 item={item}
                 selecionado={item.id === selecionado}
-                aoSelecionar={setSelecionado}
+                aoSelecionar={selecionar}
                 refItem={(el) => {
                   if (el) cartoes.current.set(item.id, el);
                   else cartoes.current.delete(item.id);

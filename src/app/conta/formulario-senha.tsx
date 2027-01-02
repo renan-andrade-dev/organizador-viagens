@@ -1,10 +1,17 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useActionState } from "react";
 import { trocarSenha, type EstadoSenha } from "@/lib/acesso";
 import { botaoPrimario, campo, rotulo } from "@/components/estilos";
 
+/** A chave muda a cada abertura da página: o Next guarda a tela ao sair, e as senhas digitadas ficavam nos campos */
 export function FormularioSenha() {
+  const { bfcacheId } = useRouter();
+  return <Formulario key={bfcacheId} />;
+}
+
+function Formulario() {
   const [estado, acao, enviando] = useActionState<EstadoSenha, FormData>(trocarSenha, {});
 
   if (estado.ok) {

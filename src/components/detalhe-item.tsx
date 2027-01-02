@@ -39,10 +39,11 @@ function numeros(item: Item, hoje: string, eu: Pessoa): Numero[] {
       }
     }
     if (item.tipo === "viagem" && item.dataInicio && item.dataFim) {
-      lista.push({ valor: String(diasEntre(item.dataInicio, item.dataFim) + 1), rotulo: "dias" });
+      const dias = diasEntre(item.dataInicio, item.dataFim) + 1;
+      lista.push({ valor: String(dias), rotulo: dias === 1 ? "dia" : "dias" });
     }
-    if (item.totalFotos && lista.length < 2) lista.push({ valor: String(item.totalFotos), rotulo: "fotos" });
-    if (gasto !== undefined) lista.push({ valor: `R$ ${valorCurto(gasto)}`, rotulo: item.gastoReal ? "gasto real" : "estimado" });
+    if (item.totalFotos && lista.length < 2) lista.push({ valor: String(item.totalFotos), rotulo: item.totalFotos === 1 ? "foto" : "fotos" });
+    if (gasto !== undefined) lista.push({ valor: gasto === 0 ? "grátis" : `R$ ${valorCurto(gasto)}`, rotulo: item.gastoReal !== undefined ? "gasto real" : "estimado" });
   } else {
     if (item.dataInicio && item.dataInicio >= hoje) lista.push(contagemRegressiva(hoje, item.dataInicio));
     else {
@@ -117,7 +118,7 @@ function Impressoes({ item, eu }: { item: Item; eu: Pessoa }) {
               ) : texto ? (
                 <p className="whitespace-pre-line text-[15px] leading-relaxed text-ink-2">{texto}</p>
               ) : !visivel && opinou(item, p.id) ? (
-                <p className="text-sm text-ink-2">{p.nome} já escreveu. Escreva o seu para ler o d{p.artigo}.</p>
+                <p className="text-sm text-ink-2">{p.nome} já escreveu. Escreva o seu para ler o {p.artigo === "a" ? "dela" : "dele"}.</p>
               ) : n !== undefined ? null : (
                 <p className="text-sm text-ink-3">{p.nome} ainda não escreveu.</p>
               )}

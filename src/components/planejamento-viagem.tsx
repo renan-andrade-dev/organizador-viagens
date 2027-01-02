@@ -54,11 +54,14 @@ function useAcao() {
   const [ocupado, iniciar] = useTransition();
   const [erro, setErro] = useState<string>();
 
-  function executar(acao: () => Promise<{ erro?: string }>, depois?: () => void) {
+  function executar(acao: () => Promise<{ erro?: string }>, depois?: () => void, seFalhar?: () => void) {
     setErro(undefined);
     iniciar(async () => {
       const r = await acao();
-      if (r.erro) return setErro(r.erro);
+      if (r.erro) {
+        seFalhar?.();
+        return setErro(r.erro);
+      }
       depois?.();
       router.refresh();
     });
@@ -110,7 +113,12 @@ export function Mala({ itemId, itens }: { itemId: string; itens: MalaItem[] }) {
                     onChange={(e) => {
                       const valor = e.target.checked;
                       setMarcados((m) => ({ ...m, [i.id]: valor }));
-                      executar(() => malaMarcar(i.id, valor));
+                      // Não salvou: a caixinha volta a como estava
+                      executar(
+                        () => malaMarcar(i.id, valor),
+                        undefined,
+                        () => setMarcados((m) => ({ ...m, [i.id]: !valor })),
+                      );
                     }}
                     className="peer size-[22px] cursor-pointer appearance-none rounded-[7px] border border-line bg-surface transition-colors checked:border-primary checked:bg-primary"
                   />
@@ -251,8 +259,8 @@ function DiaDoRoteiro({ itemId, dia, data, itens }: { itemId: string; dia: numbe
 export function Roteiro({ itemId, itens, inicio, dias }: { itemId: string; itens: RoteiroItem[]; inicio?: string; dias?: number }) {
   // Dias da viagem pelas datas; sem datas, o que já foi preenchido (mínimo de 1) e o botão de adicionar dia
   const preenchidos = Math.max(0, ...itens.map((r) => r.dia));
-  const [extras, setExtras] = useState(0);
-  const total = Math.min(60, Math.max(dias ?? 1, preenchidos) + extras);
+  const [pedidos, setPedidos] = useState(1);
+  const total = Math.min(60, Math.max(dias ?? 1, preenchidos, dias ? 1 : pedidos));
 
   return (
     <Bloco titulo="Roteiro">
@@ -264,7 +272,7 @@ export function Roteiro({ itemId, itens, inicio, dias }: { itemId: string; itens
       {!dias && total < 60 && (
         <button
           type="button"
-          onClick={() => setExtras(extras + 1)}
+          onClick={() => setPedidos(total + 1)}
           className={`-mt-2 ${botaoPequeno}`}
         >
           Mais um dia

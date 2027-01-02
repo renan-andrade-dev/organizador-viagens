@@ -50,7 +50,11 @@ export function GaleriaFotos({
           supabase.storage.from("fotos").upload(`${base}.jpg`, grande.arquivo, opcoes),
           supabase.storage.from("fotos").upload(`${base}_p.jpg`, pequena.arquivo, opcoes),
         ]);
-        if (a.error || b.error) throw a.error ?? b.error;
+        if (a.error || b.error) {
+          // Subiu só metade: não deixa arquivo perdido no Storage
+          await supabase.storage.from("fotos").remove([`${base}.jpg`, `${base}_p.jpg`]);
+          throw a.error ?? b.error;
+        }
         const r = await registrarFoto(itemId, { caminho: `${base}.jpg`, largura: grande.largura, altura: grande.altura });
         if (r.erro) throw new Error(r.erro);
       } catch {
@@ -81,6 +85,7 @@ export function GaleriaFotos({
   }
 
   function abrir(indice: number) {
+    setAviso(undefined);
     setAberta(indice);
     janela.current?.showModal();
   }
@@ -226,6 +231,13 @@ export function GaleriaFotos({
                 </>
               )}
             </div>
+
+            {/* Repete o aviso aqui: o da página fica escondido atrás da foto */}
+            {aviso && (
+              <p role="alert" className="px-4 pt-3 text-center text-sm">
+                {aviso}
+              </p>
+            )}
 
             <div className="flex items-center justify-center gap-2 px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
               {atual.id === capaFotoId ? (

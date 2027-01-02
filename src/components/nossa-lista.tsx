@@ -32,6 +32,9 @@ const normalizar = (texto: string) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 
+const combina = (i: Item, termo: string) =>
+  normalizar([i.titulo, i.local, i.categoria].filter(Boolean).join(" ")).includes(termo);
+
 /** Data: planejados pelo que vem primeiro, depois o que já fizeram (mais recente antes), depois os desejos */
 const rankStatus: Record<ItemStatus, number> = { planejado: 0, feito: 1, quero_ir: 2, descartado: 3 };
 const chaveData = (i: Item) => i.dataInicio ?? (i.mesEstimado ? `${i.mesEstimado}-99` : undefined);
@@ -153,9 +156,17 @@ export function NossaLista({ itens, inicial }: { itens: Item[]; inicial: Filtros
     return itens.filter(
       (i) =>
         (status ? i.status === status : i.status !== "descartado") &&
-        (!termo || normalizar([i.titulo, i.local, i.categoria].filter(Boolean).join(" ")).includes(termo)),
+        (!termo || combina(i, termo)),
     );
   }, [itens, status, q]);
+
+  // A busca não achou nada com os filtros ligados, mas acharia em outro lugar? (evita cadastrar de novo o que já existe)
+  const termo = normalizar(q.trim());
+  const achados = termo ? itens.filter((i) => combina(i, termo)) : [];
+  const procurarEmTudo = () => {
+    setTipo(undefined);
+    setStatus(achados.every((i) => i.status === "descartado") ? "descartado" : undefined);
+  };
 
   const guardados = itens.filter((i) => i.status !== "descartado").length;
   const porTipo = (t: ItemTipo) => visiveis.filter((i) => i.tipo === t).length;
@@ -302,7 +313,7 @@ export function NossaLista({ itens, inicial }: { itens: Item[]; inicial: Filtros
               ))}
             </ul>
           ) : (
-            <Vazio q={q.trim()} tipo={tipo} status={status} semNada={itens.length === 0} limpar={limpar} />
+            <Vazio q={q.trim()} tipo={tipo} status={status} semNada={itens.length === 0} limpar={limpar} foraDoFiltro={achados.length} procurarEmTudo={procurarEmTudo} />
           )}
         </div>
       </main>
@@ -316,15 +327,34 @@ function Vazio({
   status,
   semNada,
   limpar,
+  foraDoFiltro,
+  procurarEmTudo,
 }: {
   q: string;
   tipo?: ItemTipo;
   status?: ItemStatus;
   semNada: boolean;
   limpar: () => void;
+  /** Quantos itens a busca acharia sem os filtros */
+  foraDoFiltro: number;
+  procurarEmTudo: () => void;
 }) {
   const botao =
     "pressionavel mt-4 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-5 text-[15px] font-extrabold text-on-primary no-underline";
+
+  if (q && foraDoFiltro > 0) {
+    return (
+      <div className="px-6 pt-8 text-center">
+        <p className="font-display text-xl text-balance">Nada com “{q}” nesses filtros</p>
+        <p className="mt-1 text-[13px] text-ink-2">
+          {foraDoFiltro === 1 ? "Mas tem 1 guardado em outro tipo ou status." : `Mas tem ${foraDoFiltro} guardados em outro tipo ou status.`}
+        </p>
+        <button type="button" onClick={procurarEmTudo} className={pilula(false) + " mt-4 h-11"}>
+          Procurar em tudo
+        </button>
+      </div>
+    );
+  }
 
   if (q) {
     const p = new URLSearchParams({ titulo: q });

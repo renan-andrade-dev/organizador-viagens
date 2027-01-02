@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { hojeSP } from "./datas";
 import { caminhoMiniatura } from "./fotos";
 import { membroAtual } from "./membro";
 import { fotoParaItem } from "./wikipedia";
@@ -68,14 +69,17 @@ function lerFormulario(fd: FormData) {
     dataFim = tipo === "viagem" ? texto(fd, "data_fim") || null : null;
     if (!dataInicio) return { erro: tipo === "viagem" ? "Coloque a data de ida." : "Coloque a data." };
     if (dataFim && dataFim < dataInicio) return { erro: "A volta está antes da ida." };
+    if (status === "feito" && dataInicio > hojeSP()) return { erro: "Se já aconteceu, a data não pode ser no futuro." };
   } else if (quando === "mes") {
     mesEstimado = texto(fd, "mes_estimado") || null;
     if (!mesEstimado || !/^\d{4}-\d{2}$/.test(mesEstimado)) return { erro: "Escolha o mês." };
+    if (status === "feito" && mesEstimado > hojeSP().slice(0, 7)) return { erro: "Se já aconteceu, o mês não pode ser no futuro." };
   }
 
   const custo = valor(texto(fd, "custo_estimado"));
   if (custo === "invalido") return { erro: "O valor precisa ser um número, como 250 ou 1.200,50." };
-  const gasto = status === "feito" ? valor(texto(fd, "gasto_real")) : null;
+  // Só mexe no gasto se o campo estava na tela: senão, editar uma viagem planejada apagaria o gasto do orçamento
+  const gasto = fd.has("gasto_real") ? valor(texto(fd, "gasto_real")) : undefined;
   if (gasto === "invalido") return { erro: "O gasto precisa ser um número, como 250 ou 1.200,50." };
 
   const url = link(texto(fd, "link"));
@@ -95,7 +99,7 @@ function lerFormulario(fd: FormData) {
       data_fim: dataFim,
       mes_estimado: mesEstimado,
       custo_estimado: custo,
-      gasto_real: gasto,
+      ...(gasto !== undefined && { gasto_real: gasto }),
       categoria: tipo === "role" ? texto(fd, "categoria") || null : tipo === "esporte" ? modalidade(fd) : null,
       notas: texto(fd, "notas") || null,
       links: url ? [url] : [],
@@ -178,7 +182,11 @@ export async function mudarStatus(id: string, status: ItemStatus, _anterior: Est
   const dataFim = texto(fd, "data_fim");
   if (dataInicio) {
     if (dataFim && dataFim < dataInicio) return { erro: "A volta está antes da ida." };
+    if (status === "feito" && dataInicio > hojeSP()) return { erro: "Se já aconteceu, a data não pode ser no futuro." };
     Object.assign(mudancas, { data_inicio: dataInicio, data_fim: dataFim || null, mes_estimado: null });
+  } else if (fd.has("data_inicio")) {
+    // Data deixada em branco na janela: vale o branco, não a data antiga
+    Object.assign(mudancas, { data_inicio: null, data_fim: null });
   }
 
   if (status === "feito" && fd.has("gasto_real")) {
@@ -190,6 +198,8 @@ export async function mudarStatus(id: string, status: ItemStatus, _anterior: Est
   const supabase = await criarClienteServidor();
   const { error } = await supabase.from("itens").update(mudancas).eq("id", id);
   if (error) return { erro: "Não deu para salvar agora. Tente de novo em instantes." };
+  // Feito antes do mês que estava previsto: o mês futuro não vale mais
+  if (status === "feito") await supabase.from("itens").update({ mes_estimado: null }).eq("id", id).gt("mes_estimado", hojeSP().slice(0, 7));
   return { ok: true };
 }
 
