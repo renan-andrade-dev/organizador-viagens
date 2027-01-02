@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { useActionState, useState, useTransition, type ComponentProps } from "react";
 import { buscarLugares, type EstadoFormulario, type Lugar } from "@/lib/itens-acoes";
 import { corTipo } from "@/lib/tipos";
 import type { Item, ItemStatus, ItemTipo } from "@/lib/types";
@@ -104,7 +105,17 @@ function quandoInicial(item?: Item): Quando {
   return "nenhum";
 }
 
-export function FormularioItem({
+/**
+ * O Next guarda a tela ao sair dela (cacheComponents) e a devolve como estava: fechar "Esporte" e abrir "Viagem"
+ * trazia o esporte de volta, com os detalhes abertos. A chave muda a cada nova abertura, então o formulário
+ * começa limpo; só os botões voltar/avançar do navegador recuperam o que estava escrito.
+ */
+export function FormularioItem(props: ComponentProps<typeof Formulario>) {
+  const { bfcacheId } = useRouter();
+  return <Formulario key={bfcacheId} {...props} />;
+}
+
+function Formulario({
   item,
   acao,
   cancelar,
@@ -131,8 +142,14 @@ export function FormularioItem({
   const [titulo, setTitulo] = useState(item?.titulo ?? tituloInicial ?? "");
   const [status, setStatus] = useState<ItemStatus>(item?.status ?? statusInicial ?? "quero_ir");
   const [quando, setQuando] = useState<Quando>(quandoInicial(item));
-  // Editando, os detalhes já vêm abertos; criando, só se pedir (ou se voltar erro)
-  const [detalhes, setDetalhes] = useState(Boolean(item) || statusInicial === "planejado" || statusInicial === "feito");
+  // Editando, os detalhes já vêm abertos; criando, só se pedir. Sempre dá para esconder de novo.
+  const [detalhes, setDetalhes] = useState(Boolean(item));
+  // Voltou um erro: abre os detalhes, porque o campo errado pode estar escondido
+  const [estadoVisto, setEstadoVisto] = useState(estado);
+  if (estado !== estadoVisto) {
+    setEstadoVisto(estado);
+    if (estado.erro) setDetalhes(true);
+  }
   const [categoria, setCategoria] = useState(item?.categoria ?? "");
   const [faixa, setFaixa] = useState(item?.faixaPreco ? String(item.faixaPreco) : "");
 
@@ -180,7 +197,8 @@ export function FormularioItem({
     // "Deixar pra lá" só faz sentido para o que já existe
     item ? [{ id: "descartado", nome: "Deixar pra lá" }] : [],
   );
-  const aberto = detalhes || Boolean(estado.erro);
+  // Marcado ou feito: a data importa, então aparece sem precisar abrir os detalhes
+  const mostrarQuando = detalhes || status === "planejado" || status === "feito";
 
   return (
     <form onSubmit={aoEnviar} className="flex flex-col gap-6">
@@ -242,31 +260,38 @@ export function FormularioItem({
             rotulo="Status"
             opcoes={opcoesStatus}
             valor={status}
-            aoMudar={(v) => {
-              setStatus(v);
-              // Marcado ou feito pedem data: abre os detalhes
-              if (v === "planejado" || v === "feito") setDetalhes(true);
-            }}
+            aoMudar={setStatus}
           />
 
-          {/* Cadastro rápido: tipo e nome bastam. O resto fica recolhido (mas continua no formulário). */}
-          {!aberto && (
-            <div className="-mt-3 flex flex-col gap-5">
-              <p className="px-1 text-[13px] text-ink-2">Basta isso para guardar a ideia. O resto dá para preencher depois.</p>
-              <button
-                type="button"
-                onClick={() => setDetalhes(true)}
-                aria-expanded={false}
-                className="pressionavel flex min-h-14 items-center justify-between gap-3 rounded-[18px] border border-dashed border-line px-4 text-left transition-colors hover:border-accent"
-              >
-                <span className="text-sm font-extrabold">Mais detalhes</span>
-                <span className="truncate text-[13px] text-ink-2">onde fica, quando, valor, link ▾</span>
-              </button>
-            </div>
-          )}
+          {/* 4. Quando */}
+          <div hidden={!mostrarQuando} className={mostrarQuando ? "surgir flex flex-col gap-3" : undefined}>
+            <Opcoes
+              nome="quando"
+              rotulo="Quando?"
+              valor={quando}
+              aoMudar={setQuando}
+              opcoes={[
+                { id: "data", nome: "Data certa" },
+                { id: "mes", nome: "Só o mês" },
+                { id: "nenhum", nome: "Não sei" },
+              ]}
+            />
+            {quando === "data" && (
+              <CampoData
+                // Trocar de tipo recria o campo (viagem tem ida e volta; o resto, um dia só)
+                key={tipo === "viagem" ? "periodo" : "dia"}
+                nome="data_inicio"
+                nomeFim={tipo === "viagem" ? "data_fim" : undefined}
+                inicial={item?.dataInicio}
+                inicialFim={item?.dataFim}
+              />
+            )}
+            {quando === "mes" && <CampoMes nome="mes_estimado" inicial={item?.mesEstimado} />}
+          </div>
 
-          <div hidden={!aberto} className={aberto ? "surgir flex flex-col gap-6" : undefined}>
-          {/* 3. Onde */}
+          {/* Cadastro rápido: o resto fica recolhido, mas continua no formulário (nada se perde ao esconder) */}
+          <div id="mais-detalhes" hidden={!detalhes} className={detalhes ? "surgir flex flex-col gap-6" : undefined}>
+          {/* 5. Onde */}
           <div className="flex flex-col gap-1.5">
             <Rotulo dica="para aparecer no mapa">Onde fica?</Rotulo>
             {/* Sem lugar escolhido na busca, mantém o país/estado que o item já tinha */}
@@ -353,32 +378,6 @@ export function FormularioItem({
             </label>
           </div>
 
-          {/* 5. Quando */}
-          <div className="flex flex-col gap-3">
-            <Opcoes
-              nome="quando"
-              rotulo="Quando?"
-              valor={quando}
-              aoMudar={setQuando}
-              opcoes={[
-                { id: "data", nome: "Data certa" },
-                { id: "mes", nome: "Só o mês" },
-                { id: "nenhum", nome: "Não sei" },
-              ]}
-            />
-            {quando === "data" && (
-              <CampoData
-                // Trocar de tipo recria o campo (viagem tem ida e volta; o resto, um dia só)
-                key={tipo === "viagem" ? "periodo" : "dia"}
-                nome="data_inicio"
-                nomeFim={tipo === "viagem" ? "data_fim" : undefined}
-                inicial={item?.dataInicio}
-                inicialFim={item?.dataFim}
-              />
-            )}
-            {quando === "mes" && <CampoMes nome="mes_estimado" inicial={item?.mesEstimado} />}
-          </div>
-
           {/* 6. Rolê: categoria e preço */}
           {tipo === "esporte" && (
             <Opcoes
@@ -461,6 +460,22 @@ export function FormularioItem({
               className={`${campo} py-3 leading-relaxed`}
             />
           </label>
+          </div>
+
+          <div className="flex flex-col gap-3">
+            {!detalhes && <p className="px-1 text-[13px] text-ink-2">Basta isso para guardar. O resto dá para preencher depois.</p>}
+            <button
+              type="button"
+              onClick={() => setDetalhes(!detalhes)}
+              aria-expanded={detalhes}
+              aria-controls="mais-detalhes"
+              className="pressionavel flex min-h-14 items-center justify-between gap-3 rounded-[18px] border border-dashed border-line px-4 text-left transition-colors hover:border-accent"
+            >
+              <span className="flex-none text-sm font-extrabold">{detalhes ? "Menos detalhes" : "Mais detalhes"}</span>
+              <span className="truncate text-[13px] text-ink-2">
+                {detalhes ? "esconder ▴" : mostrarQuando ? "onde fica, valor, link ▾" : "onde fica, quando, valor, link ▾"}
+              </span>
+            </button>
           </div>
         </>
       )}

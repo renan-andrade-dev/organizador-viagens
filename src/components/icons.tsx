@@ -177,10 +177,12 @@ export const IconEvento = (p: IconProps) => (
   </Fino>
 );
 
+/** Halter: a raquete de antes parecia uma lupa */
 export const IconEsporte = (p: IconProps) => (
   <Fino {...p}>
-    <ellipse cx="9" cy="8.5" rx="5" ry="5.5" />
-    <path d="M12.6 12.6l6 6" />
+    <rect x="5" y="5.5" width="3.6" height="11" rx="1.5" />
+    <rect x="13.4" y="5.5" width="3.6" height="11" rx="1.5" />
+    <path d="M8.6 11h4.8M2.4 8.6v4.8M19.6 8.6v4.8" />
   </Fino>
 );
 
