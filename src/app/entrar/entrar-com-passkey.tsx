@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { criarClienteNavegador } from "@/lib/supabase/navegador";
 import { aceitaPasskey, destinoSeguro, foiCancelado } from "@/lib/passkey";
+import { botaoSecundario } from "@/components/estilos";
 
 /** Botão "Entrar com digital ou rosto". Só aparece em aparelhos que aceitam passkey. */
 export function EntrarComPasskey({ para }: { para?: string }) {
@@ -42,19 +43,19 @@ export function EntrarComPasskey({ para }: { para?: string }) {
         type="button"
         onClick={entrar}
         disabled={entrando}
-        className="flex min-h-13 items-center justify-center gap-2.5 rounded-full border-[1.5px] border-line bg-surface text-base font-bold text-ink transition-opacity disabled:opacity-60"
+        className={`${botaoSecundario} min-h-13 gap-2.5`}
       >
         <IconDigital />
         {entrando ? "Confirmando…" : "Entrar com digital ou rosto"}
       </button>
       {erro ? (
-        <p role="alert" className="text-sm font-medium text-dot-evento">
+        <p role="alert" className="text-sm font-medium text-erro">
           {erro}
         </p>
       ) : (
-        <p className="text-center text-xs text-ink-2">Primeira vez? Entre com a senha e ative em Conta.</p>
+        <p className="text-center text-[13px] text-ink-2">Primeira vez? Entre com a senha e ative em Conta.</p>
       )}
-      <div aria-hidden="true" className="flex items-center gap-3 text-xs font-semibold uppercase tracking-wide text-ink-2/70">
+      <div aria-hidden="true" className="flex items-center gap-2.5 text-xs font-bold text-ink-3">
         <span className="h-px flex-1 bg-line" />
         ou com a senha
         <span className="h-px flex-1 bg-line" />

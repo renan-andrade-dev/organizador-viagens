@@ -12,9 +12,10 @@ import {
   roteiroAdicionar,
   roteiroRemover,
 } from "@/lib/viagem-acoes";
+import { botaoPequeno, botaoPrimario, botaoSecundario, campo as campoBase, cartaoLeve, linkAcao } from "./estilos";
 
-const campo =
-  "min-h-11 w-full rounded-2xl border border-line bg-surface px-3.5 text-base text-ink placeholder:text-ink-2/60 focus:border-link focus:outline-none";
+const campo = `${campoBase} min-h-11 px-3.5`;
+const rotuloTabela = "text-[11px] font-extrabold uppercase tracking-[0.08em] text-ink-3";
 
 /** 1800 → "1.800"; 640.5 → "640,50" (centavos só quando existem) */
 const reais = (n: number) =>
@@ -38,7 +39,7 @@ function Remover({ rotulo, aoClicar }: { rotulo: string; aoClicar: () => void })
       type="button"
       onClick={aoClicar}
       aria-label={rotulo}
-      className="flex size-10 flex-none items-center justify-center rounded-full text-ink-2 hover:bg-surface-2 hover:text-ink dark:hover:bg-line"
+      className="pressionavel flex size-11 flex-none items-center justify-center rounded-full text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink"
     >
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
         <path d="M6 6l12 12M18 6L6 18" />
@@ -67,7 +68,7 @@ function useAcao() {
 
 function Erro({ texto }: { texto?: string }) {
   return texto ? (
-    <p role="alert" className="text-sm font-medium text-dot-evento">
+    <p role="alert" className="text-sm font-medium text-erro">
       {texto}
     </p>
   ) : null;
@@ -86,23 +87,42 @@ export function Mala({ itemId, itens }: { itemId: string; itens: MalaItem[] }) {
   const prontos = itens.filter(pronto).length;
 
   return (
-    <Bloco titulo="Mala" extra={itens.length > 0 && <span className="text-sm text-ink-2">{prontos} de {itens.length}</span>}>
+    <Bloco
+      titulo="Mala"
+      extra={
+        itens.length > 0 && (
+          <span className="rounded-full bg-selo px-2.5 py-0.5 text-xs font-extrabold text-on-selo">
+            {prontos} de {itens.length}
+          </span>
+        )
+      }
+    >
       {itens.length > 0 && (
-        <ul className="flex flex-col rounded-[20px] bg-surface px-2 py-1 shadow-soft">
+        <ul className={`flex flex-col px-2 py-1 ${cartaoLeve}`}>
           {itens.map((i) => (
-            <li key={i.id} className="flex items-center gap-1 border-b border-line last:border-0">
+            <li key={i.id} className="flex items-center gap-1 border-b border-line-2 last:border-0">
               <label className="flex min-h-12 flex-1 cursor-pointer items-center gap-3 px-2">
-                <input
-                  type="checkbox"
-                  checked={pronto(i)}
-                  onChange={(e) => {
-                    const valor = e.target.checked;
-                    setMarcados((m) => ({ ...m, [i.id]: valor }));
-                    executar(() => malaMarcar(i.id, valor));
-                  }}
-                  className="size-5 flex-none accent-(--primary)"
-                />
-                <span className={pronto(i) ? "text-ink-2 line-through" : ""}>{i.descricao}</span>
+                {/* Caixinha própria: quadrado arredondado que enche de café (areia no escuro) */}
+                <span className="relative flex size-[22px] flex-none">
+                  <input
+                    type="checkbox"
+                    checked={pronto(i)}
+                    onChange={(e) => {
+                      const valor = e.target.checked;
+                      setMarcados((m) => ({ ...m, [i.id]: valor }));
+                      executar(() => malaMarcar(i.id, valor));
+                    }}
+                    className="peer size-[22px] cursor-pointer appearance-none rounded-[7px] border border-line bg-surface transition-colors checked:border-primary checked:bg-primary"
+                  />
+                  <svg
+                    viewBox="0 0 22 22"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 scale-75 text-on-primary opacity-0 transition-[opacity,transform] duration-150 ease-out peer-checked:scale-100 peer-checked:opacity-100 motion-reduce:transition-none"
+                  >
+                    <path d="M6 11.5l3.2 3.2 6.8-7.4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+                <span className={`transition-colors ${pronto(i) ? "text-ink-3 line-through" : ""}`}>{i.descricao}</span>
               </label>
               <Remover rotulo={`Tirar ${i.descricao} da mala`} aoClicar={() => executar(() => malaRemover(i.id))} />
             </li>
@@ -118,7 +138,7 @@ export function Mala({ itemId, itens }: { itemId: string; itens: MalaItem[] }) {
         className="flex gap-2"
       >
         <input value={novo} onChange={(e) => setNovo(e.target.value)} placeholder="O que não pode faltar?" maxLength={80} aria-label="Novo item da mala" className={campo} />
-        <button type="submit" disabled={ocupado || !novo.trim()} className="min-h-11 flex-none rounded-2xl bg-surface-2 px-4 font-bold text-ink disabled:opacity-50 dark:bg-line">
+        <button type="submit" disabled={ocupado || !novo.trim()} className={`${botaoSecundario} min-h-11 flex-none px-4`}>
           Pôr
         </button>
       </form>
@@ -128,7 +148,7 @@ export function Mala({ itemId, itens }: { itemId: string; itens: MalaItem[] }) {
           type="button"
           disabled={ocupado}
           onClick={() => executar(() => malaBasicaAdicionar(itemId))}
-          className="min-h-10 self-start rounded-full border-[1.5px] border-line px-4 text-sm font-bold text-ink hover:bg-surface disabled:opacity-60"
+          className={botaoPequeno}
         >
           Começar com a lista básica
         </button>
@@ -162,21 +182,21 @@ function DiaDoRoteiro({ itemId, dia, data, itens }: { itemId: string; dia: numbe
   return (
     <li className="grid grid-cols-[18px_minmax(0,1fr)] gap-2.5">
       <div className="flex flex-col items-center">
-        <span className="mt-1.5 size-2.5 rounded-full bg-dot-viagem" />
-        <span className="w-[1.5px] flex-1 bg-line" />
+        <span className="mt-1 size-2.5 rounded-full border-2 border-accent bg-surface" />
+        <span className="w-px flex-1 bg-line" />
       </div>
       <div className="flex flex-col gap-1.5 pb-4">
         <h3 className="flex items-baseline gap-2">
-          <span className="text-xs font-bold uppercase tracking-[0.12em] text-ink-2">Dia {dia}</span>
-          {data && <span className="text-[13px] text-ink-2">{data}</span>}
+          <span className="text-xs font-extrabold uppercase tracking-[0.08em] text-ink">Dia {dia}</span>
+          {data && <span className="text-[13px] text-ink-3">{data}</span>}
         </h3>
 
         {itens.length > 0 && (
           <ul className="flex flex-col">
             {itens.map((r) => (
               <li key={r.id} className="flex items-center gap-2">
-                <span className="min-w-0 flex-1 leading-relaxed">
-                  {r.hora && <span className="mr-2 font-display text-[15px] text-accent-text">{r.hora}</span>}
+                <span className="min-w-0 flex-1 text-[15px] leading-relaxed text-ink-2">
+                  {r.hora && <span className="mr-2 font-display text-[15px] text-link">{r.hora}</span>}
                   {r.descricao}
                 </span>
                 <Remover rotulo={`Tirar "${r.descricao}" do roteiro`} aoClicar={() => executar(() => roteiroRemover(r.id))} />
@@ -198,7 +218,7 @@ function DiaDoRoteiro({ itemId, dia, data, itens }: { itemId: string; dia: numbe
                 },
               );
             }}
-            className="flex flex-col gap-2"
+            className="surgir flex flex-col gap-2"
           >
             <input value={texto} onChange={(e) => setTexto(e.target.value)} autoFocus maxLength={300} placeholder="Ex.: Trilha até a praia do Sono" aria-label={`O que fazer no dia ${dia}`} className={campo} />
             <div className="flex items-center gap-2">
@@ -209,16 +229,16 @@ function DiaDoRoteiro({ itemId, dia, data, itens }: { itemId: string; dia: numbe
                 aria-label="Horário (opcional)"
                 className={`${campo} w-[7.25rem] flex-none px-2.5`}
               />
-              <button type="button" onClick={() => setAberto(false)} className="ml-auto min-h-11 rounded-full px-2 text-sm font-bold text-ink-2">
+              <button type="button" onClick={() => setAberto(false)} className="ml-auto min-h-11 rounded-full px-2 text-sm font-extrabold text-ink-2">
                 Fechar
               </button>
-              <button type="submit" disabled={ocupado || !texto.trim()} className="min-h-11 rounded-full bg-primary px-4 text-sm font-bold text-on-primary disabled:opacity-50">
+              <button type="submit" disabled={ocupado || !texto.trim()} className={`${botaoPrimario} min-h-11 px-4 text-sm`}>
                 Adicionar
               </button>
             </div>
           </form>
         ) : (
-          <button type="button" onClick={() => setAberto(true)} className="-ml-1 min-h-9 self-start px-1 text-sm font-bold text-link">
+          <button type="button" onClick={() => setAberto(true)} className={`-ml-1 -my-1 self-start px-1 ${linkAcao}`}>
             + adicionar{itens.length === 0 ? " o que fazer" : ""}
           </button>
         )}
@@ -245,7 +265,7 @@ export function Roteiro({ itemId, itens, inicio, dias }: { itemId: string; itens
         <button
           type="button"
           onClick={() => setExtras(extras + 1)}
-          className="-mt-2 min-h-10 self-start rounded-full border-[1.5px] border-line px-4 text-sm font-bold text-ink hover:bg-surface"
+          className={`-mt-2 ${botaoPequeno}`}
         >
           Mais um dia
         </button>
@@ -271,29 +291,29 @@ export function Orcamento({ itemId, linhas, feito }: { itemId: string; linhas: L
       <Bloco
         titulo="Orçamento"
         extra={
-          <button type="button" onClick={() => setEditando(true)} className="min-h-9 px-1 text-sm font-bold text-link">
+          <button type="button" onClick={() => setEditando(true)} className={`-my-2 px-1 ${linkAcao}`}>
             {linhas.length ? "Editar" : "Preencher"}
           </button>
         }
       >
         {linhas.length === 0 ? (
-          <p className="font-hand text-xl text-ink-2">quanto vai em transporte, hospedagem, comida…</p>
+          <p className={`px-4 py-3.5 text-sm text-ink-2 ${cartaoLeve} border-dashed`}>Quanto vai em transporte, hospedagem, comida…</p>
         ) : (
-          <div className="overflow-hidden rounded-[20px] bg-surface shadow-soft">
+          <div className={`overflow-hidden ${cartaoLeve}`}>
             <table className="w-full text-[15px]">
               <thead>
-                <tr className="text-right text-[11px] font-bold uppercase tracking-[0.12em] text-ink-2">
-                  <th className="px-4 pb-1 pt-3 text-left font-bold">Categoria</th>
-                  <th className="px-2 pb-1 pt-3 font-bold">Previsto</th>
-                  <th className="px-4 pb-1 pt-3 font-bold">Gasto</th>
+                <tr className={`text-right ${rotuloTabela}`}>
+                  <th className="px-4 pb-1 pt-3 text-left font-extrabold">Categoria</th>
+                  <th className="px-2 pb-1 pt-3 font-extrabold">Previsto</th>
+                  <th className="px-4 pb-1 pt-3 font-extrabold">Gasto</th>
                 </tr>
               </thead>
               <tbody>
                 {categoriasOrcamento
                   .filter((c) => de(c.id))
                   .map((c) => (
-                    <tr key={c.id} className="border-t border-line text-right">
-                      <th scope="row" className="px-4 py-2.5 text-left font-semibold">
+                    <tr key={c.id} className="border-t border-line-2 text-right">
+                      <th scope="row" className="px-4 py-2.5 text-left font-bold">
                         {c.nome}
                       </th>
                       <td className="px-2 py-2.5 text-ink-2">{de(c.id)?.previsto !== undefined ? reais(de(c.id)!.previsto!) : "–"}</td>
@@ -302,8 +322,8 @@ export function Orcamento({ itemId, linhas, feito }: { itemId: string; linhas: L
                   ))}
               </tbody>
               <tfoot>
-                <tr className="border-t-2 border-line text-right font-display text-lg">
-                  <th scope="row" className="px-4 py-3 text-left font-normal">
+                <tr className="border-t border-line bg-surface-2 text-right font-display text-lg">
+                  <th scope="row" className="px-4 py-3 text-left font-medium">
                     Total
                   </th>
                   <td className="px-2 py-3 text-ink-2">{reais(total("previsto"))}</td>
@@ -334,15 +354,15 @@ export function Orcamento({ itemId, linhas, feito }: { itemId: string; linhas: L
           const fd = new FormData(e.currentTarget);
           executar(() => orcamentoSalvar(itemId, fd), () => setEditando(false));
         }}
-        className="flex flex-col gap-3"
+        className="surgir flex flex-col gap-3"
       >
         <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-2 gap-y-2">
           <span />
-          <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-2">Previsto (R$)</span>
-          <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-2">Gasto (R$)</span>
+          <span className={rotuloTabela}>Previsto (R$)</span>
+          <span className={rotuloTabela}>Gasto (R$)</span>
           {categoriasOrcamento.map((c) => (
             <div key={c.id} className="contents">
-              <span className="font-semibold">{c.nome}</span>
+              <span className="font-bold">{c.nome}</span>
               <input name={`previsto_${c.id}`} inputMode="decimal" defaultValue={de(c.id)?.previsto?.toLocaleString("pt-BR")} aria-label={`${c.nome}: previsto`} className={campo} />
               <input name={`gasto_${c.id}`} inputMode="decimal" defaultValue={de(c.id)?.gasto?.toLocaleString("pt-BR")} placeholder={feito ? "" : "depois"} aria-label={`${c.nome}: gasto`} className={campo} />
             </div>
@@ -351,10 +371,10 @@ export function Orcamento({ itemId, linhas, feito }: { itemId: string; linhas: L
         <p className="text-[13px] text-ink-2">Os totais viram o orçamento e o gasto da viagem que aparecem no resto do site.</p>
         <Erro texto={erro} />
         <div className="flex gap-2">
-          <button type="button" onClick={() => setEditando(false)} className="min-h-11 flex-1 rounded-full border-[1.5px] border-line text-sm font-bold text-ink">
+          <button type="button" onClick={() => setEditando(false)} className={`${botaoSecundario} min-h-11 flex-1 text-sm`}>
             Cancelar
           </button>
-          <button type="submit" disabled={ocupado} className="min-h-11 flex-[1.6] rounded-full bg-primary text-sm font-bold text-on-primary disabled:opacity-60">
+          <button type="submit" disabled={ocupado} className={`${botaoPrimario} min-h-11 flex-[1.6] text-sm`}>
             {ocupado ? "Salvando…" : "Salvar"}
           </button>
         </div>

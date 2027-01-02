@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { mudarStatus } from "@/lib/itens-acoes";
 import { CampoData } from "./calendario";
+import { botaoPrimario, botaoSecundario, campo } from "./estilos";
 import type { Item, ItemStatus } from "@/lib/types";
 
 type Config = { rotulo: string; proximo: ItemStatus; janela?: { titulo: string; subtitulo: string; gasto: boolean } };
@@ -24,15 +25,15 @@ const acoes: Partial<Record<ItemStatus, Config>> = {
   descartado: { rotulo: "Voltar pra lista", proximo: "quero_ir" },
 };
 
-const campo =
-  "min-h-12 w-full rounded-2xl border border-line bg-surface px-4 text-base text-ink placeholder:text-ink-2/60 focus:border-link focus:outline-none";
-
 export function AcaoStatus({
   item,
   hoje,
+  className = "",
 }: {
   item: Pick<Item, "id" | "tipo" | "status" | "dataInicio" | "dataFim" | "gastoReal" | "custoEstimado">;
   hoje: string;
+  /** Classes extras do botão (largura na barra de ações) */
+  className?: string;
 }) {
   const acao = acoes[item.status];
   const janela = useRef<HTMLDialogElement>(null);
@@ -53,11 +54,9 @@ export function AcaoStatus({
     });
   }
 
-  const botao = "min-h-[52px] rounded-full bg-primary font-bold text-on-primary transition-opacity disabled:opacity-60";
-
   if (!acao.janela) {
     return (
-      <button type="button" disabled={salvando} onClick={() => salvar(new FormData())} className={`flex-[1.4] ${botao}`}>
+      <button type="button" disabled={salvando} onClick={() => salvar(new FormData())} className={`${botaoPrimario} ${className}`}>
         {salvando ? "Salvando…" : acao.rotulo}
       </button>
     );
@@ -69,22 +68,20 @@ export function AcaoStatus({
 
   return (
     <>
-      <button type="button" onClick={() => janela.current?.showModal()} className={`flex-[1.4] ${botao}`}>
+      <button type="button" onClick={() => janela.current?.showModal()} className={`${botaoPrimario} ${className}`}>
         {acao.rotulo}
       </button>
 
-      <dialog
-        ref={janela}
-        aria-labelledby="titulo-acao"
-        className="mx-auto mb-0 mt-auto w-full max-w-xl rounded-t-[28px] bg-bg p-0 text-ink backdrop:bg-black/45 lg:my-auto lg:rounded-[28px]"
-      >
+      <dialog ref={janela} aria-labelledby="titulo-acao" className="folha">
         <form
           onSubmit={(e) => {
             e.preventDefault();
             salvar(new FormData(e.currentTarget));
           }}
-          className="flex flex-col gap-5 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-6"
+          className="flex flex-col gap-5 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 lg:pt-6"
         >
+          {/* Alça da folha (só no celular) */}
+          <span aria-hidden="true" className="mx-auto h-1 w-10 rounded-full bg-line lg:hidden" />
           <header className="flex flex-col gap-1">
             <h2 id="titulo-acao" className="font-display text-[28px] leading-tight">
               {acao.janela.titulo}
@@ -104,7 +101,7 @@ export function AcaoStatus({
 
           {acao.janela.gasto && (
             <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-semibold text-ink-2">Quanto gastaram (R$)</span>
+              <span className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-ink-3">Quanto gastaram (R$)</span>
               <input
                 name="gasto_real"
                 inputMode="decimal"
@@ -116,7 +113,7 @@ export function AcaoStatus({
           )}
 
           {erro && (
-            <p role="alert" className="text-sm font-medium text-dot-evento">
+            <p role="alert" className="text-sm font-medium text-erro">
               {erro}
             </p>
           )}
@@ -125,11 +122,11 @@ export function AcaoStatus({
             <button
               type="button"
               onClick={() => janela.current?.close()}
-              className="min-h-[52px] flex-1 rounded-full border-[1.5px] border-line font-bold text-ink hover:bg-surface"
+              className={`${botaoSecundario} flex-1`}
             >
               Cancelar
             </button>
-            <button type="submit" disabled={salvando} className={`flex-[1.6] ${botao}`}>
+            <button type="submit" disabled={salvando} className={`${botaoPrimario} flex-[1.6]`}>
               {salvando ? "Salvando…" : feito ? "Marcar como feito" : "Salvar"}
             </button>
           </div>

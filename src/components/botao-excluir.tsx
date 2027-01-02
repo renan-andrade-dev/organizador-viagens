@@ -17,7 +17,7 @@ export function BotaoExcluir({ titulo, acao }: { titulo: string; acao: () => Pro
           if (!window.confirm(`Excluir "${titulo}"? As opiniões e fotos dele também somem, e não tem como desfazer.`)) return;
           iniciar(async () => setErro((await acao()).erro));
         }}
-        className="min-h-12 rounded-full px-5 text-sm font-bold text-dot-evento disabled:opacity-50"
+        className="pressionavel min-h-12 rounded-full px-5 text-sm font-extrabold text-erro transition-opacity disabled:opacity-50"
       >
         {excluindo ? "Excluindo…" : "Excluir item"}
       </button>

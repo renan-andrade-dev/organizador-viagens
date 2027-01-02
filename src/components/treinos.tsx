@@ -6,9 +6,11 @@ import { distancia, duracao, nomeQuem, temDistancia, type QuemTreinou, type Trei
 import { treinoRegistrar, treinoRemover } from "@/lib/treinos-acoes";
 import type { Pessoa } from "@/lib/types";
 import { CampoData } from "./calendario";
+import { botaoPrimario, botaoSecundario, campo, cartaoLeve, linkAcao, opcaoSegmentada, segmentado } from "./estilos";
+import { IconFechar, IconMais } from "./icons";
 
-const campo =
-  "min-h-12 w-full rounded-2xl border border-line bg-surface px-4 text-base text-ink placeholder:text-ink-2/60 focus:border-link focus:outline-none";
+const rotuloCampo = "text-[11px] font-extrabold uppercase tracking-[0.08em] text-ink-3";
+const opcional = "text-xs text-ink-3";
 
 const SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
@@ -70,16 +72,16 @@ export function Treinos({
       </div>
 
       {treinos.length === 0 ? (
-        <p className="font-hand text-xl text-ink-2">quando rolar o primeiro, registrem aqui</p>
+        <p className={`border-dashed px-4 py-3.5 text-sm text-ink-2 ${cartaoLeve}`}>Quando rolar o primeiro, registrem aqui.</p>
       ) : (
-        <ul className="flex flex-col rounded-[20px] bg-surface px-4 py-1 shadow-soft">
+        <ul className={`flex flex-col px-4 py-1 ${cartaoLeve}`}>
           {lista.map((t) => (
-            <li key={t.id} className="flex items-center gap-2 border-b border-line py-2.5 last:border-0">
+            <li key={t.id} className="flex items-center gap-2 border-b border-line-2 py-2.5 last:border-0">
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="flex flex-wrap items-baseline gap-x-2">
-                  <span className="font-semibold">{dia(t.data, t.data.slice(0, 4) !== anoAtual)}</span>
+                  <span className="font-bold">{dia(t.data, t.data.slice(0, 4) !== anoAtual)}</span>
                   {(t.duracaoMin || t.distanciaKm) && (
-                    <span className="font-display text-[15px] text-accent-text">
+                    <span className="font-display text-[15px] text-link">
                       {[t.duracaoMin && duracao(t.duracaoMin), t.distanciaKm && distancia(t.distanciaKm)].filter(Boolean).join(" · ")}
                     </span>
                   )}
@@ -94,11 +96,9 @@ export function Treinos({
                 onClick={() => {
                   if (window.confirm("Apagar este treino?")) executar(() => treinoRemover(t.id));
                 }}
-                className="flex size-10 flex-none items-center justify-center rounded-full text-ink-2 hover:bg-surface-2 hover:text-ink dark:hover:bg-line"
+                className="pressionavel flex size-11 flex-none items-center justify-center rounded-full text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink"
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                  <path d="M6 6l12 12M18 6L6 18" />
-                </svg>
+                <IconFechar size={18} />
               </button>
             </li>
           ))}
@@ -106,7 +106,7 @@ export function Treinos({
       )}
 
       {treinos.length > VISIVEIS && (
-        <button type="button" onClick={() => setTodos(!todos)} className="min-h-9 self-start px-1 text-sm font-bold text-link">
+        <button type="button" onClick={() => setTodos(!todos)} className={`-my-1 self-start px-1 ${linkAcao}`}>
           {todos ? "Mostrar menos" : `Ver todos os ${treinos.length}`}
         </button>
       )}
@@ -119,21 +119,18 @@ export function Treinos({
           setAbertura((n) => n + 1);
           janela.current?.showModal();
         }}
-        className="min-h-12 rounded-full bg-primary font-bold text-on-primary"
+        className={botaoPrimario}
       >
+        <IconMais size={18} strokeWidth={2} />
         Registrar treino
       </button>
       {erro && (
-        <p role="alert" className="text-sm font-medium text-dot-evento">
+        <p role="alert" className="text-sm font-medium text-erro">
           {erro}
         </p>
       )}
 
-      <dialog
-        ref={janela}
-        aria-labelledby="titulo-treino"
-        className="mx-auto mb-0 mt-auto w-full max-w-xl rounded-t-[28px] bg-bg p-0 text-ink backdrop:bg-black/45 lg:my-auto lg:rounded-[28px]"
-      >
+      <dialog ref={janela} aria-labelledby="titulo-treino" className="folha">
         <form
           key={abertura}
           onSubmit={(e) => {
@@ -144,8 +141,9 @@ export function Treinos({
               () => janela.current?.close(),
             );
           }}
-          className="flex flex-col gap-5 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-6"
+          className="flex flex-col gap-5 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 lg:pt-6"
         >
+          <span aria-hidden="true" className="mx-auto h-1 w-10 rounded-full bg-line lg:hidden" />
           <h2 id="titulo-treino" className="font-display text-[28px] leading-tight">
             Treino feito
           </h2>
@@ -153,9 +151,9 @@ export function Treinos({
           <CampoData nome="data" inicial={hoje} rotulo="Quando foi" max={hoje} />
 
           <fieldset className="flex flex-col">
-            <legend className="mb-1.5 text-sm font-semibold text-ink-2">Quem foi</legend>
+            <legend className={`mb-1.5 ${rotuloCampo}`}>Quem foi</legend>
             <input type="hidden" name="quem" value={quem} />
-            <div className="flex gap-1 rounded-full bg-surface-2 p-1">
+            <div className={segmentado}>
               {/* "Os dois" primeiro; depois quem está registrando, depois o outro */}
               {(["os_dois", eu, eu === "renan" ? "ingrid" : "renan"] as QuemTreinou[]).map((q) => (
                 <button
@@ -163,9 +161,7 @@ export function Treinos({
                   type="button"
                   aria-pressed={q === quem}
                   onClick={() => setQuem(q)}
-                  className={`min-h-10 flex-1 rounded-full text-sm transition-colors ${
-                    q === quem ? "bg-surface font-bold text-ink shadow-soft dark:bg-line" : "font-semibold text-ink-2 hover:text-ink"
-                  }`}
+                  className={opcaoSegmentada(q === quem)}
                 >
                   {q === eu ? "Só eu" : nomeQuem[q]}
                 </button>
@@ -176,8 +172,8 @@ export function Treinos({
           <div className={`grid gap-3 ${temDistancia(modalidade) ? "grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]" : ""}`}>
             <fieldset className="flex min-w-0 flex-col">
               <legend className="mb-1.5 flex w-full items-baseline justify-between">
-                <span className="text-sm font-semibold text-ink-2">Tempo</span>
-                <span className="text-xs text-ink-2/80">opcional</span>
+                <span className={rotuloCampo}>Tempo</span>
+                <span className={opcional}>opcional</span>
               </legend>
               <div className="flex gap-2">
                 <select name="horas" defaultValue="0" aria-label="Horas" className={`${campo} px-3`}>
@@ -200,8 +196,8 @@ export function Treinos({
             {temDistancia(modalidade) && (
               <label className="flex min-w-0 flex-col gap-1.5">
                 <span className="flex items-baseline justify-between">
-                  <span className="text-sm font-semibold text-ink-2">Distância</span>
-                  <span className="text-xs text-ink-2/80">km</span>
+                  <span className={rotuloCampo}>Distância</span>
+                  <span className={opcional}>km</span>
                 </span>
                 <input name="distancia" inputMode="decimal" placeholder="Ex.: 5" className={campo} />
               </label>
@@ -210,14 +206,14 @@ export function Treinos({
 
           <label className="flex flex-col gap-1.5">
             <span className="flex items-baseline justify-between">
-              <span className="text-sm font-semibold text-ink-2">Observação</span>
-              <span className="text-xs text-ink-2/80">opcional</span>
+              <span className={rotuloCampo}>Observação</span>
+              <span className={opcional}>opcional</span>
             </span>
             <input name="observacao" maxLength={300} placeholder="Como foi?" className={campo} />
           </label>
 
           {erro && (
-            <p role="alert" className="text-sm font-medium text-dot-evento">
+            <p role="alert" className="text-sm font-medium text-erro">
               {erro}
             </p>
           )}
@@ -226,11 +222,11 @@ export function Treinos({
             <button
               type="button"
               onClick={() => janela.current?.close()}
-              className="min-h-[52px] flex-1 rounded-full border-[1.5px] border-line font-bold text-ink hover:bg-surface"
+              className={`${botaoSecundario} flex-1`}
             >
               Cancelar
             </button>
-            <button type="submit" disabled={ocupado} className="min-h-[52px] flex-[1.6] rounded-full bg-primary font-bold text-on-primary disabled:opacity-60">
+            <button type="submit" disabled={ocupado} className={`${botaoPrimario} flex-[1.6]`}>
               {ocupado ? "Salvando…" : "Registrar"}
             </button>
           </div>

@@ -10,12 +10,14 @@ export default function manifest(): MetadataRoute.Manifest {
     lang: "pt-BR",
     start_url: "/",
     display: "standalone",
-    background_color: "#fff9f4",
-    theme_color: "#005f73",
+    // Creme do tema claro (o ícone é a logo coração-rota sobre o mesmo creme)
+    background_color: "#fffdf9",
+    theme_color: "#fffdf9",
     icons: [
       { src: "/icones/icone-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icones/icone-512.png", sizes: "512x512", type: "image/png" },
-      { src: "/icones/icone-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      // Com mais margem: o Android recorta o ícone em círculo ou gota
+      { src: "/icones/icone-512-maskable.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }

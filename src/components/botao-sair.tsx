@@ -8,7 +8,7 @@ export function BotaoSair({ rotulo = false, className = "" }: { rotulo?: boolean
       <button
         type="submit"
         aria-label={rotulo ? undefined : "Sair"}
-        className={`flex items-center gap-3 rounded-full text-ink-2 transition-colors hover:text-ink ${className}`}
+        className={`pressionavel flex items-center gap-3 rounded-full text-ink-2 transition-colors hover:text-ink ${className}`}
       >
         <IconSair size={20} />
         {rotulo && "Sair"}

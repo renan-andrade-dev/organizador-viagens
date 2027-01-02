@@ -5,7 +5,8 @@ export type Visao = "brasil" | "mundo" | "sp";
 type Limites = [[number, number], [number, number]];
 
 export const visoes: { id: Visao; label: string; limites: Limites }[] = [
-  { id: "brasil", label: "Brasil", limites: [[-74, -33.8], [-34.7, 5.3]] },
+  // Leste em -32: inclui Fernando de Noronha
+  { id: "brasil", label: "Brasil", limites: [[-74, -33.8], [-32, 5.3]] },
   { id: "mundo", label: "Mundo", limites: [[-125, -50], [60, 62]] },
   { id: "sp", label: "São Paulo", limites: [[-53.1, -25.3], [-44.2, -19.8]] },
 ];

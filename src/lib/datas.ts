@@ -72,3 +72,9 @@ export function preco(valor?: number): string | undefined {
   if (valor === 0) return "grátis";
   return `R$ ${valor.toLocaleString("pt-BR")}`;
 }
+
+/** "Dom, 22 nov" */
+export function diaCurto(data: string): string {
+  const semana = new Intl.DateTimeFormat("pt-BR", { weekday: "short", timeZone: "UTC" }).format(utc(data)).replace(".", "");
+  return `${semana.charAt(0).toUpperCase()}${semana.slice(1)}, ${periodo(data)}`;
+}

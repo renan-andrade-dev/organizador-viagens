@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { nota as formatarNota } from "@/lib/datas";
 import { salvarOpiniao } from "@/lib/itens-acoes";
+import { botaoPrimario, botaoSecundario, campo } from "./estilos";
+import { IconEditar } from "./icons";
 
 /** 5 estrelas que aceitam meio ponto: cada estrela tem uma metade esquerda (x,5) e uma direita (x) */
 function Estrelas({ valor, aoMudar }: { valor: number | null; aoMudar: (v: number | null) => void }) {
@@ -17,14 +19,14 @@ function Estrelas({ valor, aoMudar }: { valor: number | null; aoMudar: (v: numbe
               <svg viewBox="0 0 24 24" className="size-10" aria-hidden="true">
                 <defs>
                   <linearGradient id={`estrela-${n}`}>
-                    <stop offset={cheio} stopColor="var(--accent)" />
+                    <stop offset={cheio} stopColor="var(--estrela)" />
                     <stop offset={cheio} stopColor="transparent" />
                   </linearGradient>
                 </defs>
                 <path
                   d="M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L12 16.6l-5.3 2.9 1.1-5.9-4.4-4.1 6-.8z"
                   fill={`url(#estrela-${n})`}
-                  stroke="var(--accent)"
+                  stroke="var(--estrela)"
                   strokeWidth="1.6"
                   strokeLinejoin="round"
                 />
@@ -79,14 +81,15 @@ export function MinhaOpiniao({
       <button
         type="button"
         onClick={() => setEditando(true)}
-        className="flex min-h-11 items-center gap-2 self-start rounded-full border-[1.5px] border-dashed border-line px-4 font-hand text-xl text-ink-2 hover:border-link hover:text-ink"
+        className="pressionavel mt-1 flex min-h-11 items-center gap-2 self-start rounded-full border border-dashed border-accent bg-surface px-4 text-sm font-extrabold text-link transition-colors hover:bg-plan"
       >
+        <IconEditar size={16} />
         {pedido}
       </button>
     ) : (
       <div className="flex flex-col items-start gap-1">
-        {textoAtual && <p className="whitespace-pre-line text-base leading-relaxed">{textoAtual}</p>}
-        <button type="button" onClick={() => setEditando(true)} className="-ml-1 min-h-9 px-1 text-sm font-bold text-link">
+        {textoAtual && <p className="whitespace-pre-line text-[15px] leading-relaxed text-ink-2">{textoAtual}</p>}
+        <button type="button" onClick={() => setEditando(true)} className="-ml-1 -mb-2 min-h-11 px-1 text-[13px] font-extrabold text-link">
           Editar o meu
         </button>
       </div>
@@ -106,7 +109,7 @@ export function MinhaOpiniao({
           router.refresh();
         });
       }}
-      className="flex flex-col gap-3"
+      className="surgir mt-1 flex flex-col gap-3"
     >
       {comNota && (
         <>
@@ -122,10 +125,10 @@ export function MinhaOpiniao({
         maxLength={5000}
         aria-label={`Texto de ${nome}`}
         placeholder="Como foi? O que mais gostou, o que não volta a pedir, um detalhe pra lembrar…"
-        className="w-full rounded-2xl border border-line bg-surface px-4 py-3 text-base leading-relaxed text-ink placeholder:text-ink-2/60 focus:border-link focus:outline-none"
+        className={`${campo} py-3 leading-relaxed`}
       />
       {erro && (
-        <p role="alert" className="text-sm font-medium text-dot-evento">
+        <p role="alert" className="text-sm font-medium text-erro">
           {erro}
         </p>
       )}
@@ -136,14 +139,14 @@ export function MinhaOpiniao({
             setNota(notaAtual ?? null);
             setEditando(false);
           }}
-          className="min-h-11 flex-1 rounded-full border-[1.5px] border-line text-sm font-bold text-ink"
+          className={`${botaoSecundario} min-h-11 flex-1 text-sm`}
         >
           Cancelar
         </button>
         <button
           type="submit"
           disabled={salvando}
-          className="min-h-11 flex-[1.6] rounded-full bg-primary text-sm font-bold text-on-primary disabled:opacity-60"
+          className={`${botaoPrimario} min-h-11 flex-[1.6] text-sm`}
         >
           {salvando ? "Salvando…" : "Salvar"}
         </button>

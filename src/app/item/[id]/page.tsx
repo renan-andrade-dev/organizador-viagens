@@ -21,8 +21,8 @@ async function Conteudo({ params }: { params: PageProps<"/item/[id]">["params"] 
 function Carregando() {
   return (
     <div aria-hidden="true" className="mx-auto flex max-w-xl animate-pulse flex-col gap-5 lg:max-w-6xl lg:px-10 lg:py-10">
-      <div className="h-[330px] bg-surface-2 lg:rounded-[28px]" />
-      <div className="mx-5 h-24 rounded-2xl bg-surface-2" />
+      <div className="h-[290px] rounded-b-[28px] bg-surface-2 md:h-[340px] lg:rounded-[28px]" />
+      <div className="mx-[18px] h-20 rounded-[20px] bg-surface-2" />
     </div>
   );
 }

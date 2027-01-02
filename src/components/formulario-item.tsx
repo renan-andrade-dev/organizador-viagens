@@ -3,17 +3,21 @@
 import Link from "next/link";
 import { useActionState, useState, useTransition } from "react";
 import { buscarLugares, type EstadoFormulario, type Lugar } from "@/lib/itens-acoes";
-import { CampoData, CampoMes } from "./calendario";
+import { corTipo } from "@/lib/tipos";
 import type { Item, ItemStatus, ItemTipo } from "@/lib/types";
+import { CampoData, CampoMes } from "./calendario";
+import { botaoPrimario, botaoSecundario, campo, cartaoLeve, linkAcao, opcaoSegmentada, pilula, rotulo as estiloRotulo, segmentado } from "./estilos";
+import { IconBusca, IconCheck, IconTipo } from "./icons";
 
 type Quando = "data" | "mes" | "nenhum";
 type Acao = (anterior: EstadoFormulario, fd: FormData) => Promise<EstadoFormulario>;
 
-const tipos: { id: ItemTipo; nome: string; exemplo: string; cor: string }[] = [
-  { id: "viagem", nome: "Viagem", exemplo: "praia, cidade, país", cor: "bg-dot-viagem" },
-  { id: "role", nome: "Rolê", exemplo: "restaurante, bar, parque", cor: "bg-dot-role" },
-  { id: "evento", nome: "Evento", exemplo: "show, peça, exposição", cor: "bg-dot-evento" },
-  { id: "esporte", nome: "Esporte", exemplo: "corrida, tênis, natação", cor: "bg-dot-esporte" },
+// O exemplo aparece ao passar o mouse (title); no celular, o nome e o ícone bastam
+const tipos: { id: ItemTipo; nome: string; exemplo: string }[] = [
+  { id: "viagem", nome: "Viagem", exemplo: "praia, cidade, país" },
+  { id: "role", nome: "Rolê", exemplo: "restaurante, bar, parque" },
+  { id: "evento", nome: "Evento", exemplo: "show, peça, exposição" },
+  { id: "esporte", nome: "Esporte", exemplo: "corrida, tênis, natação" },
 ];
 
 // No esporte, "ir" não combina: os rótulos mudam, o status gravado é o mesmo
@@ -47,14 +51,11 @@ const rotuloValor: Record<ItemTipo, string> = {
   esporte: "Quanto custa, por mês ou por aula (R$)",
 };
 
-const campo =
-  "min-h-12 w-full rounded-2xl border border-line bg-surface px-4 text-base text-ink placeholder:text-ink-2/60 focus:border-link focus:outline-none";
-
 function Rotulo({ children, dica }: { children: React.ReactNode; dica?: string }) {
   return (
-    <span className="flex items-baseline justify-between gap-3">
-      <span className="text-sm font-semibold text-ink-2">{children}</span>
-      {dica && <span className="text-xs text-ink-2/80">{dica}</span>}
+    <span className="flex items-baseline justify-between gap-3 px-1">
+      <span className={estiloRotulo}>{children}</span>
+      {dica && <span className="text-xs text-ink-3">{dica}</span>}
     </span>
   );
 }
@@ -77,24 +78,16 @@ function Opcoes<T extends string>({
 }) {
   return (
     <fieldset className="flex flex-col gap-1.5">
-      <legend className="mb-1.5 text-sm font-semibold text-ink-2">{rotulo}</legend>
+      <legend className={`mb-1.5 px-1 ${estiloRotulo}`}>{rotulo}</legend>
       <input type="hidden" name={nome} value={valor} />
-      <div className={pequenas ? "flex flex-wrap gap-2" : "flex gap-1 rounded-full bg-surface-2 p-1"}>
+      <div className={pequenas ? "flex flex-wrap gap-1.5" : segmentado}>
         {opcoes.map((o) => (
           <button
             key={o.id}
             type="button"
             aria-pressed={o.id === valor}
             onClick={() => aoMudar(o.id)}
-            className={
-              pequenas
-                ? `min-h-10 rounded-full border px-3.5 text-sm font-semibold transition-colors ${
-                    o.id === valor ? "border-primary bg-primary text-on-primary" : "border-line text-ink-2 hover:text-ink"
-                  }`
-                : `min-h-10 flex-1 rounded-full text-sm transition-colors ${
-                    o.id === valor ? "bg-surface font-bold text-ink shadow-soft dark:bg-line" : "font-semibold text-ink-2 hover:text-ink"
-                  }`
-            }
+            className={pequenas ? `${pilula(o.id === valor)} h-11` : opcaoSegmentada(o.id === valor)}
           >
             {o.nome}
           </button>
@@ -117,6 +110,8 @@ export function FormularioItem({
   cancelar,
   rodape,
   statusInicial,
+  tituloInicial,
+  tipoInicial,
 }: {
   /** Item existente (editar); vazio para criar */
   item?: Item;
@@ -125,12 +120,15 @@ export function FormularioItem({
   rodape?: React.ReactNode;
   /** Status já escolhido ao criar (vem dos atalhos das listas vazias) */
   statusInicial?: ItemStatus;
+  /** Nome e tipo já preenchidos ao criar (vêm da busca vazia da Nossa lista) */
+  tituloInicial?: string;
+  tipoInicial?: ItemTipo;
 }) {
   const [estado, enviar, salvando] = useActionState(acao, {});
   const [, iniciar] = useTransition();
 
-  const [tipo, setTipo] = useState<ItemTipo | "">(item?.tipo ?? "");
-  const [titulo, setTitulo] = useState(item?.titulo ?? "");
+  const [tipo, setTipo] = useState<ItemTipo | "">(item?.tipo ?? tipoInicial ?? "");
+  const [titulo, setTitulo] = useState(item?.titulo ?? tituloInicial ?? "");
   const [status, setStatus] = useState<ItemStatus>(item?.status ?? statusInicial ?? "quero_ir");
   const [quando, setQuando] = useState<Quando>(quandoInicial(item));
   // Editando, os detalhes já vêm abertos; criando, só se pedir (ou se voltar erro)
@@ -188,33 +186,44 @@ export function FormularioItem({
     <form onSubmit={aoEnviar} className="flex flex-col gap-6">
       {/* 1. Tipo */}
       <fieldset className="flex flex-col">
-        <legend className="mb-2.5 text-sm font-semibold text-ink-2">O que é?</legend>
+        <legend className={`mb-2 px-1 ${estiloRotulo}`}>O que é?</legend>
         <input type="hidden" name="tipo" value={tipo} />
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {tipos.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              aria-pressed={t.id === tipo}
-              onClick={() => escolherTipo(t.id)}
-              className={`flex min-h-[88px] flex-col items-start justify-between gap-2 rounded-[20px] border-[1.5px] p-3 text-left transition-colors ${
-                t.id === tipo ? "border-link bg-surface shadow-card" : "border-line hover:bg-surface"
-              }`}
-            >
-              <span className={`size-3 rounded-full ${t.cor}`} />
-              <span className="flex flex-col">
-                <span className="font-display text-lg leading-tight">{t.nome}</span>
-                <span className="text-[11px] leading-snug text-ink-2">{t.exemplo}</span>
-              </span>
-            </button>
-          ))}
+          {tipos.map((t) => {
+            const on = t.id === tipo;
+            const Icone = IconTipo[t.id];
+            const cor = corTipo[t.id];
+            return (
+              <button
+                key={t.id}
+                type="button"
+                aria-pressed={on}
+                onClick={() => escolherTipo(t.id)}
+                className={`pressionavel flex min-h-[62px] items-center gap-2.5 rounded-[20px] border-[1.5px] px-3 py-2.5 text-left transition-[opacity,border-color] duration-150 dark:border ${cor.fundo} ${cor.texto} ${
+                  on ? cor.borda : "border-transparent dark:border-line"
+                } ${tipo && !on ? "opacity-75 hover:opacity-100" : ""}`}
+              >
+                <span
+                  className={`flex size-[38px] flex-none items-center justify-center rounded-full dark:bg-surface-2 ${
+                    on && t.id === "viagem" ? "bg-anel-viagem" : "bg-white/60"
+                  }`}
+                >
+                  <Icone size={22} />
+                </span>
+                <b className="text-sm leading-tight" title={t.exemplo}>
+                  {t.nome}
+                </b>
+                {on && <IconCheck size={18} strokeWidth={2} className="ml-auto flex-none" />}
+              </button>
+            );
+          })}
         </div>
       </fieldset>
 
       {tipo && (
         <>
           {/* 2. Nome */}
-          <label className="flex flex-col gap-1.5">
+          <label className="surgir flex flex-col gap-1.5">
             <Rotulo>Nome</Rotulo>
             <input
               name="titulo"
@@ -242,20 +251,21 @@ export function FormularioItem({
 
           {/* Cadastro rápido: tipo e nome bastam. O resto fica recolhido (mas continua no formulário). */}
           {!aberto && (
-            <button
-              type="button"
-              onClick={() => setDetalhes(true)}
-              className="flex min-h-12 items-center justify-between rounded-2xl border-[1.5px] border-dashed border-line px-4 text-left hover:border-link"
-            >
-              <span className="flex flex-col">
-                <span className="font-bold">Mais detalhes</span>
-                <span className="text-[13px] text-ink-2">onde fica, quando, valor, link, anotações</span>
-              </span>
-              <span aria-hidden="true" className="text-xl text-ink-2">+</span>
-            </button>
+            <div className="-mt-3 flex flex-col gap-5">
+              <p className="px-1 text-[13px] text-ink-2">Basta isso para guardar a ideia. O resto dá para preencher depois.</p>
+              <button
+                type="button"
+                onClick={() => setDetalhes(true)}
+                aria-expanded={false}
+                className="pressionavel flex min-h-14 items-center justify-between gap-3 rounded-[18px] border border-dashed border-line px-4 text-left transition-colors hover:border-accent"
+              >
+                <span className="text-sm font-extrabold">Mais detalhes</span>
+                <span className="truncate text-[13px] text-ink-2">onde fica, quando, valor, link ▾</span>
+              </button>
+            </div>
           )}
 
-          <div hidden={!aberto} className={aberto ? "flex flex-col gap-6" : undefined}>
+          <div hidden={!aberto} className={aberto ? "surgir flex flex-col gap-6" : undefined}>
           {/* 3. Onde */}
           <div className="flex flex-col gap-1.5">
             <Rotulo dica="para aparecer no mapa">Onde fica?</Rotulo>
@@ -266,13 +276,13 @@ export function FormularioItem({
             <input type="hidden" name="latitude" value={lugar?.coordenadas?.[1] ?? ""} />
 
             {temPosicao && !resultados ? (
-              <div className="flex items-center gap-3 rounded-2xl bg-surface p-3 pl-4 shadow-soft">
+              <div className={`flex items-center gap-3 p-3 pl-4 ${cartaoLeve}`}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="flex-none text-link">
                   <path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" />
                   <circle cx="12" cy="10" r="2.5" />
                 </svg>
                 <span className="min-w-0 flex-1 text-sm">
-                  <span className="block font-semibold">No mapa</span>
+                  <span className="block font-bold">No mapa</span>
                   <span className="block truncate text-ink-2">{local || "lugar escolhido"}</span>
                 </span>
                 <button
@@ -281,7 +291,7 @@ export function FormularioItem({
                     setLugar(undefined);
                     setResultados(undefined);
                   }}
-                  className="min-h-10 rounded-full px-3 text-sm font-bold text-link"
+                  className={`px-3 ${linkAcao}`}
                 >
                   Trocar
                 </button>
@@ -307,9 +317,10 @@ export function FormularioItem({
                   type="button"
                   onClick={pesquisar}
                   disabled={buscando || !(busca || titulo).trim()}
-                  className="min-h-12 flex-none rounded-2xl bg-surface-2 px-4 font-bold text-ink transition-opacity disabled:opacity-50 dark:bg-line"
+                  aria-label="Buscar"
+                  className={`${botaoSecundario} flex-none px-4`}
                 >
-                  {buscando ? "…" : "Buscar"}
+                  {buscando ? "…" : <IconBusca size={18} />}
                 </button>
               </div>
             )}
@@ -317,11 +328,11 @@ export function FormularioItem({
             {erroBusca && <p className="text-sm text-ink-2">{erroBusca}</p>}
 
             {resultados && resultados.length > 0 && (
-              <ul className="flex flex-col overflow-hidden rounded-2xl bg-surface shadow-soft">
+              <ul className={`surgir flex flex-col overflow-hidden ${cartaoLeve}`}>
                 {resultados.map((l) => (
-                  <li key={l.id} className="border-b border-line last:border-0">
-                    <button type="button" onClick={() => escolherLugar(l)} className="flex w-full flex-col px-4 py-3 text-left hover:bg-surface-2">
-                      <span className="font-semibold">{l.titulo}</span>
+                  <li key={l.id} className="border-b border-line-2 last:border-0">
+                    <button type="button" onClick={() => escolherLugar(l)} className="flex min-h-12 w-full flex-col px-4 py-3 text-left transition-colors hover:bg-surface-2">
+                      <span className="font-bold">{l.titulo}</span>
                       <span className="text-[13px] text-ink-2">{l.detalhe}</span>
                     </button>
                   </li>
@@ -454,23 +465,16 @@ export function FormularioItem({
         </>
       )}
 
-      <p role="alert" aria-live="polite" className="min-h-5 text-sm font-medium text-dot-evento empty:hidden">
+      <p role="alert" aria-live="polite" className="min-h-5 text-sm font-medium text-erro empty:hidden">
         {estado.erro}
       </p>
 
       {/* Botões: fixos no rodapé do celular */}
-      <div className="sticky bottom-0 -mx-5 flex gap-2.5 border-t border-line bg-bg/95 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0">
-        <Link
-          href={cancelar}
-          className="flex min-h-[52px] flex-1 items-center justify-center rounded-full border-[1.5px] border-line font-bold text-ink no-underline hover:bg-surface"
-        >
+      <div className="sticky bottom-0 -mx-5 flex gap-2.5 border-t border-line bg-bg/95 px-[18px] pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-sm lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+        <Link href={cancelar} className={`${botaoSecundario} flex-1`}>
           Cancelar
         </Link>
-        <button
-          type="submit"
-          disabled={!tipo || salvando}
-          className="min-h-[52px] flex-[1.6] rounded-full bg-primary font-bold text-on-primary transition-opacity disabled:opacity-50"
-        >
+        <button type="submit" disabled={!tipo || salvando} className={`${botaoPrimario} flex-[1.4]`}>
           {salvando ? "Salvando…" : "Salvar"}
         </button>
       </div>

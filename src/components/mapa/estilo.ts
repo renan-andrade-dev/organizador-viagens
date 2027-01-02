@@ -6,21 +6,65 @@ export function lerCores() {
   const css = getComputedStyle(document.documentElement);
   const v = (nome: string) => css.getPropertyValue(nome).trim();
   return {
-    fundo: v("--bg"),
+    claro: document.documentElement.dataset.theme !== "dark",
+    fundo: v("--map-sea") || v("--bg"),
     terra: v("--map-land"),
     vizinhos: v("--map-neighbor"),
     visitado: v("--map-visited"),
     rota: v("--map-route"),
     brilho: v("--map-glow"),
     destaque: v("--accent"),
-    primaria: v("--primary"),
     contorno: v("--surface"),
+    link: v("--link"),
+    flor: v("--map-flor"),
     texto: v("--ink-2"),
     parque: v("--map-park"),
   };
 }
 
 type Cores = ReturnType<typeof lerCores>;
+
+const FLOR = "florzinha";
+// Ladrilho do padrão, em pixels de tela (MapLibre repete a imagem no mesmo tamanho em qualquer zoom)
+const LADO = 22;
+
+/**
+ * Florzinhas dos estados visitados, só no tema claro: uma flor pequena de quatro pétalas a cada 22 px, num
+ * tom só um pouco acima do rosa do preenchimento (baixo contraste, para ficar delicado). Fundo transparente:
+ * o rosa liso vem da camada de baixo. Desenhada em dobro, para telas de alta densidade.
+ */
+function garantirFlor(mapa: MapaLib, cores: Cores) {
+  if (mapa.hasImage(FLOR)) return;
+  const px = LADO * 2;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = px;
+  const c = canvas.getContext("2d");
+  if (!c) return;
+  c.scale(2, 2);
+  c.fillStyle = cores.flor;
+  const m = LADO / 2;
+  for (const [dx, dy] of [
+    [0, -1.3],
+    [0, 1.3],
+    [-1.3, 0],
+    [1.3, 0],
+  ]) {
+    c.beginPath();
+    c.arc(m + dx, m + dy, 1, 0, Math.PI * 2);
+    c.fill();
+  }
+  mapa.addImage(FLOR, c.getImageData(0, 0, px, px), { pixelRatio: 2 });
+}
+
+/** Preenchimento dos visitados: florzinhas no claro, cinza liso no escuro */
+function preencherVisitados(mapa: MapaLib, cores: Cores) {
+  mapa.setPaintProperty("estados-visitados", "fill-color", cores.visitado);
+  mapa.setPaintProperty("paises-visitados", "fill-color", cores.visitado);
+  if (cores.claro) garantirFlor(mapa, cores);
+  const comFlor = cores.claro && mapa.hasImage(FLOR);
+  if (comFlor) mapa.setPaintProperty("estados-flores", "fill-pattern", FLOR);
+  mapa.setLayoutProperty("estados-flores", "visibility", comFlor ? "visible" : "none");
+}
 
 const VAZIO: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
 
@@ -137,6 +181,15 @@ export function estiloBase(cores: Cores): StyleSpecification {
         filter: filtroEstados(NENHUM),
         paint: { "fill-color": cores.visitado },
       },
+      // Florzinhas por cima do rosa liso (só no claro). De longe (visão Brasil) quase somem; de perto aparecem.
+      {
+        id: "estados-flores",
+        type: "fill",
+        source: "brasil",
+        filter: filtroEstados(NENHUM),
+        layout: { visibility: "none" },
+        paint: { "fill-opacity": ["interpolate", ["linear"], ["zoom"], 3.5, 0.35, 6, 1] },
+      },
       { id: "estados-borda", type: "line", source: "brasil", paint: { "line-color": cores.fundo, "line-width": 1.2 } },
       ...camadasDeRuas(cores),
       // Cidade de São Paulo: linha fina e discreta, só para orientar onde ficam os rolês
@@ -171,10 +224,10 @@ export function estiloBase(cores: Cores): StyleSpecification {
         type: "circle",
         source: "casa",
         paint: {
-          "circle-radius": 6,
-          "circle-color": cores.primaria,
-          "circle-stroke-color": cores.contorno,
-          "circle-stroke-width": 3,
+          "circle-radius": 5,
+          "circle-color": cores.contorno,
+          "circle-stroke-color": cores.link,
+          "circle-stroke-width": 2,
         },
       },
     ],
@@ -186,17 +239,17 @@ export function aplicarVisitados(mapa: MapaLib, visitados: Visitados) {
   mapa.setFilter("paises-visitados", filtroPaises(visitados));
   mapa.setFilter("estados-brilho", filtroEstados(visitados));
   mapa.setFilter("estados-visitados", filtroEstados(visitados));
+  mapa.setFilter("estados-flores", filtroEstados(visitados));
 }
 
 /** Reaplica as cores quando o tema muda, sem recarregar o mapa */
 export function aplicarCores(mapa: MapaLib, cores: Cores) {
   mapa.setPaintProperty("fundo", "background-color", cores.fundo);
   mapa.setPaintProperty("paises", "fill-color", cores.vizinhos);
-  mapa.setPaintProperty("paises-visitados", "fill-color", cores.visitado);
   mapa.setPaintProperty("paises-borda", "line-color", cores.fundo);
   mapa.setPaintProperty("estados", "fill-color", cores.terra);
   mapa.setPaintProperty("estados-brilho", "line-color", cores.brilho);
-  mapa.setPaintProperty("estados-visitados", "fill-color", cores.visitado);
+  preencherVisitados(mapa, cores);
   mapa.setPaintProperty("estados-borda", "line-color", cores.fundo);
   mapa.setPaintProperty("ruas-agua", "fill-color", cores.fundo);
   mapa.setPaintProperty("ruas-parques", "fill-color", cores.parque);
@@ -208,7 +261,7 @@ export function aplicarCores(mapa: MapaLib, cores: Cores) {
   }
   mapa.setPaintProperty("capital", "line-color", cores.rota);
   mapa.setPaintProperty("cidade-casa", "line-color", cores.rota);
-  mapa.setPaintProperty("casa", "circle-color", cores.primaria);
-  mapa.setPaintProperty("casa", "circle-stroke-color", cores.contorno);
+  mapa.setPaintProperty("casa", "circle-color", cores.contorno);
+  mapa.setPaintProperty("casa", "circle-stroke-color", cores.link);
   mapa.setPaintProperty("rotas", "line-color", ["case", ["==", ["get", "status"], "feito"], cores.rota, cores.destaque]);
 }

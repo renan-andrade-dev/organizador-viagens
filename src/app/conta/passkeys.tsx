@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { criarClienteNavegador } from "@/lib/supabase/navegador";
 import { aceitaPasskey, codigoDoErro, foiCancelado, nomeDoAparelho } from "@/lib/passkey";
+import { botaoPrimario } from "@/components/estilos";
 
 type Passkey = { id: string; friendly_name?: string; created_at: string; last_used_at?: string };
 
@@ -70,12 +71,12 @@ export function Passkeys() {
       </p>
 
       {lista && lista.length > 0 && (
-        <ul className="flex flex-col divide-y divide-line rounded-2xl bg-surface shadow-soft">
+        <ul className="flex flex-col divide-y divide-line-2 rounded-[18px] border border-line-2">
           {lista.map((p) => (
             <li key={p.id} className="flex items-center justify-between gap-3 px-4 py-3">
               <span className="flex flex-col">
-                <span className="font-semibold">{p.friendly_name ?? "Aparelho"}</span>
-                <span className="text-xs text-ink-2">
+                <span className="font-bold">{p.friendly_name ?? "Aparelho"}</span>
+                <span className="text-xs text-ink-3">
                   ativado em {dataCurta(p.created_at)}
                   {p.last_used_at && ` · usado em ${dataCurta(p.last_used_at)}`}
                 </span>
@@ -83,7 +84,7 @@ export function Passkeys() {
               <button
                 type="button"
                 onClick={() => remover(p)}
-                className="min-h-10 rounded-full px-3 text-sm font-semibold text-ink-2 hover:text-dot-evento"
+                className="min-h-11 rounded-full px-3 text-sm font-extrabold text-ink-2 transition-colors hover:text-erro"
               >
                 Remover
               </button>
@@ -95,7 +96,7 @@ export function Passkeys() {
       {aviso && (
         <p
           role={aviso.tipo === "erro" ? "alert" : "status"}
-          className={`text-sm font-medium ${aviso.tipo === "erro" ? "text-dot-evento" : "text-ink"}`}
+          className={`text-sm font-medium ${aviso.tipo === "erro" ? "text-erro" : "text-ink"}`}
         >
           {aviso.texto}
         </p>
@@ -106,7 +107,7 @@ export function Passkeys() {
           type="button"
           onClick={ativar}
           disabled={ocupado}
-          className="min-h-[52px] self-start rounded-full bg-primary px-6 font-bold text-on-primary transition-opacity disabled:opacity-60"
+          className={`${botaoPrimario} self-start`}
         >
           {ocupado ? "Confirmando…" : "Ativar neste aparelho"}
         </button>

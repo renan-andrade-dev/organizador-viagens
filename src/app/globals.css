@@ -3,61 +3,149 @@
 /* Tema escuro ativado por data-theme="dark" no <html> (next-themes) */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* Tokens de cor: modo claro */
+/*
+ * Tokens de cor: modo claro (tema da Ingrid). Creme, superfícies brancas, texto café,
+ * rosa como FUNDO (botão +, selo, etiquetas) e rosa-framboesa como TEXTO (link, destaques).
+ */
 :root {
-  --bg: #fff9f4;
+  --bg: #fffdf9;
   --surface: #ffffff;
-  --surface-2: #f3ece3;
-  --ink: #0e2a30;
-  --ink-2: #4a5d63;
-  --line: #e4dcd2;
-  --primary: #005f73;
-  --on-primary: #ffffff;
-  --link: #005f73;
-  --accent: #ee9b00;
-  --on-accent: #0e2a30;
-  --accent-text: #c27c00;
-  --eyebrow: #0a7f82;
-  --dot-viagem: #0a9396;
-  --dot-evento: #b5179e;
-  --dot-role: #ee9b00;
-  --dot-esporte: #5f8a4a;
-  --shadow: rgba(14, 42, 48, 0.1);
-  --map-land: #ebe1d1;
-  --map-neighbor: #f4ece1;
-  --map-visited: #c6e6e2;
-  --map-route: #005f73;
+  --surface-2: #fbf1f3;
+  --ink: #4a3a40;
+  --ink-2: #6e5a61;
+  --ink-3: #876c75;
+  --line: #f3d9e0;
+  --line-2: #f3ece9;
+  /* Botão principal, filtro ligado, selo "Feito" */
+  --primary: #5c4b51;
+  --on-primary: #fffdf9;
+  /* Textos pequenos em rosa (links, item ativo da navegação) */
+  --link: #a8326c;
+  /* Nome na saudação */
+  --nome: #c2407f;
+  /* Rosa de fundo: botão + e estrelas */
+  --accent: #e89bb0;
+  --on-accent: #ffffff;
+  --accent-text: #a8326c;
+  --eyebrow: #876c75;
+  /* "Planejado", item ativo do menu, avisos suaves */
+  --plan: #fdecf0;
+  --on-plan: #a8326c;
+  /* Selo da contagem ("7 dias") */
+  --selo: #fce6ee;
+  --on-selo: #b23873;
+  /* Sugestão da Início */
+  --sugestao: #dad5f8;
+  --on-sugestao: #4a3b8c;
+  --erro: #b3264d;
+
+  /* Tipos: fundo pastel, texto escuro do mesmo tom, anel da miniatura e borda do selecionado */
+  --tipo-viagem: #fce6ee;
+  --on-tipo-viagem: #b23873;
+  --anel-viagem: #f7c6d3;
+  --borda-viagem: #e27aa6;
+  --tipo-role: #cbe5d3;
+  --on-tipo-role: #2f5e41;
+  --anel-role: #cbe5d3;
+  --borda-role: #2f5e41;
+  --tipo-evento: #dad5f8;
+  --on-tipo-evento: #4a3b8c;
+  --anel-evento: #dad5f8;
+  --borda-evento: #4a3b8c;
+  --tipo-esporte: #ffd6b8;
+  --on-tipo-esporte: #853b0e;
+  --anel-esporte: #ffd6b8;
+  --borda-esporte: #853b0e;
+  /* Bolinhas e acentos por tipo nas telas antigas */
+  --dot-viagem: #b23873;
+  --dot-evento: #4a3b8c;
+  --dot-role: #2f5e41;
+  --dot-esporte: #853b0e;
+
+  --sombra: 0 12px 32px -14px rgba(214, 140, 170, 0.45);
+  --sombra-flutuante: 0 14px 34px -16px rgba(190, 150, 200, 0.55);
+  --sombra-leve: 0 4px 14px -8px rgba(214, 140, 170, 0.4);
+
+  --map-sea: #f4f1fb;
+  --map-land: #f6eeea;
+  --map-neighbor: #faf5f2;
+  --map-visited: #f7c6d3;
+  --map-route: #c06a8e;
   --map-glow: transparent;
-  --map-park: #c9ddb5;
+  --map-park: #e0ece4;
+  /* Florzinhas dos estados visitados (só no claro) */
+  --map-flor-fundo: #f7c6d3;
+  /* Flor só um tom acima do rosa dos visitados: delicada, quase textura */
+  --map-flor: #eeaabd;
+  /* Véu atrás das janelas */
+  --veu: rgb(60 36 46 / 0.38);
+  /* Estrelas da nota */
+  --estrela: #e27aa6;
   color-scheme: light;
 }
 
-/* Tokens de cor: modo escuro */
+/* Tokens de cor: modo escuro (tema do Renan). Grafite, sem rosa, acento único areia. */
 [data-theme="dark"] {
-  --bg: #0b1020;
-  --surface: #161d35;
-  --surface-2: #161d35;
-  --ink: #f2f4f8;
-  --ink-2: #a9b1c9;
-  --line: #2a3358;
-  --primary: #0a9396;
-  --on-primary: #ffffff;
-  --link: #7fd8d9;
-  --accent: #ee9b00;
-  --on-accent: #0b1020;
-  --accent-text: #ffb703;
-  --eyebrow: #7fd8d9;
-  --dot-viagem: #2ec4c6;
-  --dot-evento: #e15bc5;
-  --dot-role: #ee9b00;
-  --dot-esporte: #8fc474;
-  --shadow: rgba(0, 0, 0, 0.4);
-  --map-land: #1a2140;
-  --map-neighbor: #121831;
-  --map-visited: #0a9396;
-  --map-route: #7fd8d9;
-  --map-glow: rgba(46, 196, 198, 0.75);
-  --map-park: #22402f;
+  --bg: #16151a;
+  --surface: #1f1e23;
+  --surface-2: #2b2a2f;
+  --ink: #eceae6;
+  --ink-2: #bab6b0;
+  --ink-3: #a09b95;
+  --line: #302e34;
+  --line-2: #29282d;
+  --primary: #eceae6;
+  --on-primary: #16151a;
+  --link: #d9cbb8;
+  --nome: #d9cbb8;
+  --accent: #d9cbb8;
+  --on-accent: #16151a;
+  --accent-text: #d9cbb8;
+  --eyebrow: #a09b95;
+  --plan: #2b2a2f;
+  --on-plan: #d9cbb8;
+  --selo: #2b2a2f;
+  --on-selo: #d9cbb8;
+  --sugestao: #242328;
+  --on-sugestao: #b8b4d2;
+  --erro: #e8a0a0;
+
+  --tipo-viagem: #242328;
+  --on-tipo-viagem: #cdb3b9;
+  --anel-viagem: #2b2a2f;
+  --borda-viagem: #cdb3b9;
+  --tipo-role: #242328;
+  --on-tipo-role: #afc4b5;
+  --anel-role: #2b2a2f;
+  --borda-role: #afc4b5;
+  --tipo-evento: #242328;
+  --on-tipo-evento: #b8b4d2;
+  --anel-evento: #2b2a2f;
+  --borda-evento: #b8b4d2;
+  --tipo-esporte: #242328;
+  --on-tipo-esporte: #d2bba5;
+  --anel-esporte: #2b2a2f;
+  --borda-esporte: #d2bba5;
+  --dot-viagem: #cdb3b9;
+  --dot-evento: #b8b4d2;
+  --dot-role: #afc4b5;
+  --dot-esporte: #d2bba5;
+
+  --sombra: none;
+  --sombra-flutuante: none;
+  --sombra-leve: none;
+
+  --map-sea: #16151a;
+  --map-land: #26252a;
+  --map-neighbor: #1c1b20;
+  --map-visited: #3b3a40;
+  --map-route: #8f8a84;
+  --map-glow: transparent;
+  --map-park: #23282a;
+  --map-flor-fundo: #3b3a40;
+  --map-flor: #3b3a40;
+  --veu: rgb(0 0 0 / 0.6);
+  --estrela: #d9cbb8;
   color-scheme: dark;
 }
 
@@ -67,14 +155,40 @@
   --color-surface-2: var(--surface-2);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
   --color-line: var(--line);
+  --color-line-2: var(--line-2);
   --color-primary: var(--primary);
   --color-on-primary: var(--on-primary);
   --color-link: var(--link);
+  --color-nome: var(--nome);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
   --color-accent-text: var(--accent-text);
   --color-eyebrow: var(--eyebrow);
+  --color-plan: var(--plan);
+  --color-on-plan: var(--on-plan);
+  --color-selo: var(--selo);
+  --color-on-selo: var(--on-selo);
+  --color-sugestao: var(--sugestao);
+  --color-on-sugestao: var(--on-sugestao);
+  --color-erro: var(--erro);
+  --color-tipo-viagem: var(--tipo-viagem);
+  --color-on-tipo-viagem: var(--on-tipo-viagem);
+  --color-anel-viagem: var(--anel-viagem);
+  --color-borda-viagem: var(--borda-viagem);
+  --color-tipo-role: var(--tipo-role);
+  --color-on-tipo-role: var(--on-tipo-role);
+  --color-anel-role: var(--anel-role);
+  --color-borda-role: var(--borda-role);
+  --color-tipo-evento: var(--tipo-evento);
+  --color-on-tipo-evento: var(--on-tipo-evento);
+  --color-anel-evento: var(--anel-evento);
+  --color-borda-evento: var(--borda-evento);
+  --color-tipo-esporte: var(--tipo-esporte);
+  --color-on-tipo-esporte: var(--on-tipo-esporte);
+  --color-anel-esporte: var(--anel-esporte);
+  --color-borda-esporte: var(--borda-esporte);
   --color-dot-viagem: var(--dot-viagem);
   --color-dot-evento: var(--dot-evento);
   --color-dot-role: var(--dot-role);
@@ -83,12 +197,166 @@
   --color-map-visited: var(--map-visited);
   --color-map-route: var(--map-route);
 
-  --font-sans: var(--font-dm-sans);
-  --font-display: var(--font-young-serif);
-  --font-hand: var(--font-caveat);
+  --font-sans: var(--font-nunito);
+  --font-display: var(--font-playfair);
+  /* Toque "manuscrito" das telas antigas: agora Playfair em itálico (ver @layer base) */
+  --font-hand: var(--font-playfair);
 
-  --shadow-card: 0 16px 36px var(--shadow);
-  --shadow-soft: 0 1px 4px var(--shadow);
+  --shadow-card: var(--sombra);
+  --shadow-soft: var(--sombra-leve);
+  --shadow-flutuante: var(--sombra-flutuante);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Aperto dos botões: resposta imediata ao toque, sem mover nada para quem pede menos movimento */
+@utility pressionavel {
+  transition: transform 160ms var(--ease-out);
+  &:active {
+    transform: scale(0.97);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    &:active {
+      transform: none;
+    }
+  }
+}
+
+/*
+ * Janelas (<dialog class="folha">): no celular, folha que sobe de baixo; no computador, janela no centro
+ * que aparece com um leve zoom. Quem pede menos movimento vê só o esmaecer.
+ */
+@layer components {
+  .folha {
+    margin: auto auto 0;
+    width: 100%;
+    max-width: 36rem;
+    max-height: calc(100dvh - 1.5rem);
+    padding: 0;
+    border: 1px solid var(--line);
+    border-bottom: 0;
+    border-radius: 28px 28px 0 0;
+    background: var(--bg);
+    color: var(--ink);
+    box-shadow: var(--sombra-flutuante);
+    transform: translateY(100%);
+    transition:
+      transform 360ms var(--ease-drawer),
+      overlay 360ms allow-discrete,
+      display 360ms allow-discrete;
+  }
+  .folha[open] {
+    transform: none;
+  }
+  @starting-style {
+    .folha[open] {
+      transform: translateY(100%);
+    }
+  }
+  .folha::backdrop {
+    background: transparent;
+    transition:
+      background-color 300ms var(--ease-out),
+      overlay 360ms allow-discrete,
+      display 360ms allow-discrete;
+  }
+  .folha[open]::backdrop {
+    background: var(--veu);
+  }
+  @starting-style {
+    .folha[open]::backdrop {
+      background: transparent;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .folha {
+      margin: auto;
+      border-bottom: 1px solid var(--line);
+      border-radius: 28px;
+      opacity: 0;
+      transform: scale(0.96);
+      transition:
+        opacity 220ms var(--ease-out),
+        transform 220ms var(--ease-out),
+        overlay 220ms allow-discrete,
+        display 220ms allow-discrete;
+    }
+    .folha[open] {
+      opacity: 1;
+      transform: none;
+    }
+    @starting-style {
+      .folha[open] {
+        opacity: 0;
+        transform: scale(0.96);
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .folha,
+    .folha[open] {
+      transform: none;
+      transition:
+        opacity 200ms ease,
+        overlay 200ms allow-discrete,
+        display 200ms allow-discrete;
+    }
+    .folha {
+      opacity: 0;
+    }
+    .folha[open] {
+      opacity: 1;
+    }
+    @starting-style {
+      .folha[open] {
+        opacity: 0;
+        transform: none;
+      }
+    }
+  }
+
+  /* Visor de fotos em tela cheia: só esmaece (entra e sai) */
+  .visor {
+    opacity: 0;
+    transition:
+      opacity 200ms var(--ease-out),
+      overlay 200ms allow-discrete,
+      display 200ms allow-discrete;
+  }
+  .visor[open] {
+    opacity: 1;
+  }
+  @starting-style {
+    .visor[open] {
+      opacity: 0;
+    }
+  }
+
+  /* Conteúdo que troca (aba, filtro, painel que abre): entra subindo 4 px e esmaecendo */
+  .surgir {
+    animation: surgir 220ms var(--ease-out) both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .surgir {
+      animation: esmaecer 160ms ease both;
+    }
+  }
+}
+
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes esmaecer {
+  from {
+    opacity: 0;
+  }
 }
 
 /* Em @layer base para as classes utilitárias poderem sobrescrever */
@@ -102,15 +370,53 @@
     color: var(--link);
   }
 
+  /* Playfair nos títulos e números: peso 500, como nos protótipos */
+  .font-display {
+    font-weight: 500;
+  }
+
+  .font-hand {
+    font-style: italic;
+  }
+
   :focus-visible {
     outline: 2px solid var(--link);
     outline-offset: 2px;
   }
 
+  ::selection {
+    background: var(--plan);
+    color: var(--ink);
+  }
+
+  input[type="search"]::-webkit-search-cancel-button {
+    display: none;
+  }
+
   /* As cores do mapa são lidas pelo JavaScript (components/mapa/estilo.ts). O Tailwind descarta
      variáveis que nenhum CSS usa, então elas são referenciadas aqui. */
+  /* Lida só em atributos SVG (estrelas da nota): referenciada aqui para não ser descartada */
+  .estrelas {
+    --usa: var(--estrela);
+  }
+
   .maplibregl-map {
-    --cores-do-mapa: var(--map-land) var(--map-neighbor) var(--map-visited) var(--map-route) var(--map-glow) var(--map-park);
+    --cores-do-mapa: var(--map-sea) var(--map-land) var(--map-neighbor) var(--map-visited) var(--map-route) var(--map-glow) var(--map-park)
+      var(--map-flor-fundo) var(--map-flor);
+  }
+
+  /* Crédito do mapa no tom do site */
+  .maplibregl-ctrl.maplibregl-ctrl-attrib {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-2);
+    font-family: var(--font-nunito), sans-serif;
+  }
+  .maplibregl-ctrl-attrib a {
+    color: var(--ink-2);
+  }
+  [data-theme="dark"] .maplibregl-ctrl-attrib-button {
+    filter: invert(0.85);
   }
 
   /* Pin selecionado fica por cima dos outros */

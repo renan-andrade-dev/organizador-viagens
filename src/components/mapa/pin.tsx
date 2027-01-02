@@ -8,7 +8,8 @@ import { CapaItem } from "../capa-item";
 
 type Lib = typeof import("maplibre-gl");
 
-const anelTipo = { viagem: "", role: "ring-dot-role", evento: "ring-dot-evento", esporte: "ring-dot-esporte" } as const;
+// Rolês, eventos e esportes ganham um anel na cor do tipo; viagens ficam só com a moldura
+const anelTipo = { viagem: "", role: "ring-2 ring-borda-role", evento: "ring-2 ring-borda-evento", esporte: "ring-2 ring-borda-esporte" } as const;
 
 /** Pin com foto: um marcador do MapLibre cujo conteúdo é desenhado pelo React */
 export function Pin({
@@ -43,24 +44,26 @@ export function Pin({
       aria-label={item.titulo}
       aria-pressed={selecionado}
       onClick={() => aoSelecionar(item.id)}
-      className={`group relative flex origin-bottom flex-col items-center transition-transform duration-200 ${
+      className={`group relative flex origin-bottom flex-col items-center transition-transform duration-200 ease-out motion-reduce:transition-none ${
         selecionado ? "scale-[1.18]" : "hover:scale-110"
       }`}
     >
+      {/* Moldura redonda: branca para o que já foi feito, rosa (areia no escuro) para o que vem */}
       <span
-        className={`block rounded-[11px] p-[3px] shadow-card ${feito ? "bg-surface" : "bg-accent"} ${
-          viagem ? "" : `ring-2 ${anelTipo[item.tipo]}`
+        className={`block rounded-full border p-[3px] shadow-card ${
+          feito ? "border-line bg-surface" : "border-accent bg-accent"
         } ${selecionado ? "outline-2 outline-offset-2 outline-link" : ""}`}
       >
         <CapaItem
           item={item}
-          className={`block rounded-[8px] ${viagem ? "h-9 w-[42px]" : "h-7 w-8"} ${feito ? "" : "opacity-80"}`}
+          inicial={false}
+          className={`block rounded-full ${viagem ? "size-[34px]" : "size-7"} ${anelTipo[item.tipo]}`}
         />
       </span>
       {/* Ponta do pin */}
-      <span className={`-mt-px block size-0 border-x-[6px] border-t-[8px] border-x-transparent ${feito ? "border-t-surface" : "border-t-accent"}`} />
+      <span className={`-mt-px block size-0 border-x-[5px] border-t-[7px] border-x-transparent ${feito ? "border-t-surface" : "border-t-accent"}`} />
       {fotos > 0 && (
-        <span className="absolute -right-2.5 -top-2.5 flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-on-primary">
+        <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full border border-surface bg-primary px-1 text-[10px] font-extrabold text-on-primary">
           {fotos}
         </span>
       )}

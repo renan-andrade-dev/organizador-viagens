@@ -1,11 +1,40 @@
 <!doctype html><meta charset="utf8">
-<link href="https://fonts.googleapis.com/css2?family=Young+Serif&display=block" rel="stylesheet">
+<!--
+  Fonte do ícone do app (logo "coração-rota"). Abrir numa janela de 512×512 e capturar a tela:
+    ?v=app    ícone do app e apple-icon (com avião)
+    ?v=mask   versão "maskable" do Android (mais margem, para o recorte redondo não cortar)
+    ?v=fav    favicon (sem avião, traço mais grosso: continua legível em 32 e 16 px)
+  Os tamanhos menores saem do de 512, redimensionados com Pillow.
+-->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,600&display=block" rel="stylesheet">
 <style>
-html,body{margin:0;height:100%}
-body{background:linear-gradient(145deg,#0a9396,#005f73 62%);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
-.t{font-family:"Young Serif",serif;color:#fff9f4;font-size:39vw;line-height:1;letter-spacing:-.02em;display:flex;align-items:baseline;gap:.04em;margin-top:-4vw}
-.e{color:#ee9b00;font-size:.62em}
-svg{position:absolute;inset:0;width:100%;height:100%}
+html,body{margin:0;width:512px;height:512px;overflow:hidden;background:transparent}
+.fundo{position:absolute;inset:0;background:#FFFDF9;display:grid;place-items:center}
+.fav .fundo{border-radius:112px;box-shadow:inset 0 0 0 6px #F3D9E0}
+svg{display:block}
 </style>
-<svg viewBox="0 0 100 100"><path d="M14 80 Q50 62 86 80" fill="none" stroke="#fff9f4" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round" stroke-dasharray=".1 4.2"/><circle cx="86" cy="80" r="2.6" fill="#ee9b00"/></svg>
-<div class="t"><span>R</span><span class="e">&amp;</span><span>I</span></div>
+<div class="fundo"><svg id="logo" viewBox="0 0 200 200"></svg></div>
+<script>
+const v = new URLSearchParams(location.search).get("v") || "app";
+const fav = v === "fav";
+document.documentElement.className = v;
+const tam = { app: 460, mask: 380, fav: 440 }[v];
+const svg = document.getElementById("logo");
+svg.setAttribute("width", tam);
+svg.setAttribute("height", tam);
+const cafe = "#4A3A40", terra = "#C98B7A";
+const aviao = "M11 0 L-3 -2.2 L-7 -9 L-9.5 -9 L-7 -1.8 L-10 -1.4 L-11.5 -4 L-13 -4 L-12 0 L-13 4 L-11.5 4 L-10 1.4 L-7 1.8 L-9.5 9 L-7 9 L-3 2.2 Z";
+// O desenho ocupa x 28–186 e y 36–168: centraliza deslocando um pouco para a esquerda e para baixo
+svg.innerHTML = fav
+  ? `<g transform="translate(0 4)">
+       <path d="M100 168 C60 138 28 112 28 76 C28 52 46 36 68 36 C84 36 95 45 100 58 C105 45 116 36 132 36 C150 36 166 48 171 66" fill="none" stroke="${cafe}" stroke-width="15" stroke-linecap="round"/>
+       <path d="M172 88 C168 116 136 140 100 168" fill="none" stroke="${terra}" stroke-width="14" stroke-linecap="round" stroke-dasharray="0.1 24"/>
+       <text x="102" y="118" text-anchor="middle" font-family="Playfair Display" font-weight="700" font-size="54" fill="${cafe}">R<tspan fill="${terra}" font-style="italic" font-weight="600">&amp;</tspan>I</text>
+     </g>`
+  : `<g transform="translate(-4 2)">
+       <path d="M100 168 C60 138 28 112 28 76 C28 52 46 36 68 36 C84 36 95 45 100 58 C105 45 116 36 132 36 C150 36 166 48 171 66" fill="none" stroke="${cafe}" stroke-width="7" stroke-linecap="round"/>
+       <path d="M172 84 C168 116 136 140 100 168" fill="none" stroke="${terra}" stroke-width="6" stroke-linecap="round" stroke-dasharray="0.1 13"/>
+       <g transform="translate(174 74) rotate(64) scale(1.167)"><path d="${aviao}" fill="${terra}"/></g>
+       <text x="100" y="114" text-anchor="middle" font-family="Playfair Display" font-weight="700" font-size="50" fill="${cafe}">R<tspan fill="${terra}" font-style="italic" font-weight="600">&amp;</tspan>I</text>
+     </g>`;
+</script>

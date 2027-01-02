@@ -1,21 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Caveat, DM_Sans, Young_Serif } from "next/font/google";
+import { Nunito, Playfair_Display } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import "./globals.css";
 
-const youngSerif = Young_Serif({
-  variable: "--font-young-serif",
-  weight: "400",
+// Playfair Display nos títulos e números (itálico no nome da saudação); Nunito na interface
+const playfair = Playfair_Display({
+  variable: "--font-playfair",
   subsets: ["latin"],
+  style: ["normal", "italic"],
 });
 
-const dmSans = DM_Sans({
-  variable: "--font-dm-sans",
-  subsets: ["latin"],
-});
-
-const caveat = Caveat({
-  variable: "--font-caveat",
+const nunito = Nunito({
+  variable: "--font-nunito",
   subsets: ["latin"],
 });
 
@@ -32,8 +28,8 @@ export const viewport: Viewport = {
   // Usa a tela inteira no modo app; as margens de segurança (entalhe, barra de gestos) são tratadas no CSS
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fff9f4" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b1020" },
+    { media: "(prefers-color-scheme: light)", color: "#fffdf9" },
+    { media: "(prefers-color-scheme: dark)", color: "#16151a" },
   ],
 };
 
@@ -42,7 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="pt-BR"
       suppressHydrationWarning
-      className={`${youngSerif.variable} ${dmSans.variable} ${caveat.variable} h-full antialiased`}
+      className={`${playfair.variable} ${nunito.variable} h-full antialiased`}
     >
       <body className="min-h-full font-sans">
         <ThemeProvider attribute="data-theme" defaultTheme="system" enableSystem disableTransitionOnChange>

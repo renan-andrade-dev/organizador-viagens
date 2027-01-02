@@ -27,7 +27,7 @@ function Seta({ direcao, rotulo, aoClicar }: { direcao: "anterior" | "proximo"; 
       type="button"
       onClick={aoClicar}
       aria-label={rotulo}
-      className="flex size-10 items-center justify-center rounded-full text-ink hover:bg-surface-2 dark:hover:bg-line"
+      className="pressionavel flex size-11 items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
     >
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d={direcao === "anterior" ? "M15 18l-6-6 6-6" : "M9 6l6 6-6 6"} />
@@ -38,14 +38,14 @@ function Seta({ direcao, rotulo, aoClicar }: { direcao: "anterior" | "proximo"; 
 
 function Painel({ children, rodape }: { children: React.ReactNode; rodape: React.ReactNode }) {
   return (
-    <div className="mt-2 flex flex-col gap-2 rounded-[22px] border border-line bg-surface p-3 shadow-card">
+    <div className="surgir mt-2 flex flex-col gap-2 rounded-3xl border border-line bg-surface p-3 shadow-card">
       {children}
       <div className="flex justify-between border-t border-line pt-2">{rodape}</div>
     </div>
   );
 }
 
-const botaoRodape = "min-h-10 rounded-full px-3 text-sm font-bold text-link hover:bg-surface-2 dark:hover:bg-line";
+const botaoRodape = "pressionavel min-h-11 rounded-full px-3 text-sm font-extrabold text-link transition-colors hover:bg-surface-2";
 
 /** Botão que mostra o valor e abre/fecha o painel */
 function Gatilho({
@@ -62,17 +62,17 @@ function Gatilho({
       type="button"
       onClick={aoClicar}
       aria-expanded={aberto}
-      className={`flex min-h-12 w-full items-stretch rounded-2xl border bg-surface text-left transition-colors ${
-        aberto ? "border-link" : "border-line"
+      className={`flex min-h-12 w-full items-stretch rounded-[18px] border bg-surface text-left transition-colors ${
+        aberto ? "border-accent" : "border-line hover:border-accent"
       }`}
     >
       {partes.map((p, i) => (
         <span key={p.rotulo} className={`flex flex-1 flex-col justify-center px-4 py-1.5 ${i > 0 ? "border-l border-line" : ""}`}>
-          <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-2">{p.rotulo}</span>
-          <span className={p.valor ? "font-semibold text-ink" : "text-ink-2/70"}>{p.valor ?? p.vazio}</span>
+          <span className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-ink-3">{p.rotulo}</span>
+          <span className={p.valor ? "font-bold text-ink" : "text-ink-3"}>{p.valor ?? p.vazio}</span>
         </span>
       ))}
-      <span className="flex items-center pr-4 text-ink-2" aria-hidden="true">
+      <span className="flex items-center pr-4 text-ink-3" aria-hidden="true">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <rect x="3" y="5" width="18" height="16" rx="3" />
           <path d="M3 10h18M8 3v4M16 3v4" />
@@ -199,7 +199,7 @@ export function CampoData({
             <Seta direcao="proximo" rotulo="Próximo mês" aoClicar={() => mudarMes(1)} />
           </div>
 
-          <div className="grid grid-cols-7 text-center text-[11px] font-bold text-ink-2" aria-hidden="true">
+          <div className="grid grid-cols-7 text-center text-[11px] font-extrabold text-ink-3" aria-hidden="true">
             {SEMANA.map((d, i) => (
               <span key={i} className="py-1">
                 {d}
@@ -223,7 +223,7 @@ export function CampoData({
                   key={dia}
                   className={`relative flex justify-center ${
                     faixa
-                      ? `bg-primary/15 ${dia === inicio ? "rounded-l-full" : ""} ${dia === fim ? "rounded-r-full" : ""}`
+                      ? `bg-selo ${dia === inicio ? "rounded-l-[12px]" : ""} ${dia === fim ? "rounded-r-[12px]" : ""}`
                       : ""
                   }`}
                 >
@@ -233,12 +233,14 @@ export function CampoData({
                     aria-pressed={ponta}
                     aria-label={`${i + 1} de ${MESES[mes]} de ${ano}`}
                     onClick={() => escolher(dia)}
-                    className={`flex size-10 items-center justify-center rounded-full text-[15px] transition-colors disabled:opacity-25 ${
+                    className={`flex size-10 items-center justify-center rounded-[12px] text-[15px] font-semibold transition-colors disabled:opacity-25 ${
                       ponta
-                        ? "bg-primary font-bold text-on-primary"
-                        : dia === hoje
-                          ? "font-bold text-link ring-1 ring-link ring-inset"
-                          : "text-ink hover:bg-surface-2 dark:hover:bg-line"
+                        ? "bg-primary font-extrabold text-on-primary"
+                        : noMeio
+                          ? "text-on-selo"
+                          : dia === hoje
+                            ? "font-extrabold text-link ring-1 ring-accent ring-inset"
+                            : "text-ink hover:bg-surface-2"
                     }`}
                   >
                     {i + 1}
@@ -321,12 +323,12 @@ export function CampoMes({ nome, inicial }: { nome: string; inicial?: string }) 
                     setValor(v);
                     setMesAtual(undefined);
                   }}
-                  className={`min-h-11 rounded-full text-[15px] capitalize transition-colors ${
+                  className={`pressionavel min-h-11 rounded-full text-[15px] font-semibold capitalize transition-colors ${
                     escolhido
-                      ? "bg-primary font-bold text-on-primary"
+                      ? "bg-primary font-extrabold text-on-primary"
                       : v === mesAtual
-                        ? "font-bold text-link ring-1 ring-link ring-inset"
-                        : "text-ink hover:bg-surface-2 dark:hover:bg-line"
+                        ? "font-extrabold text-link ring-1 ring-accent ring-inset"
+                        : "text-ink hover:bg-surface-2"
                   }`}
                 >
                   {m.slice(0, 3)}

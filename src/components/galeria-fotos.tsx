@@ -6,6 +6,7 @@ import type { Foto } from "@/lib/fotos";
 import { buscarFotoDoLugar, definirCapa, excluirFoto, registrarFoto, removerCapa, removerFotoDoLugar, trocarFotoDoLugar } from "@/lib/fotos-acoes";
 import { prepararFoto } from "@/lib/imagem";
 import { criarClienteNavegador } from "@/lib/supabase/navegador";
+import { botaoPequeno } from "./estilos";
 
 const LIMITE_POR_VEZ = 20;
 
@@ -89,26 +90,27 @@ export function GaleriaFotos({
   return (
     <section className="flex flex-col gap-2.5">
       <div className="flex items-baseline justify-between">
-        <h2 className="font-display text-xl">Fotos</h2>
-        {fotos.length > 0 && <span className="text-sm text-ink-2">{fotos.length}</span>}
+        <h2 className="font-display text-xl">
+          Fotos {fotos.length > 0 && <span className="font-sans text-[13px] text-ink-2">{fotos.length}</span>}
+        </h2>
       </div>
 
       <ul className="grid grid-cols-3 gap-2">
         {fotos.map((f, i) => (
           <li key={f.id} className="relative">
-            <button type="button" onClick={() => abrir(i)} aria-label={`Abrir foto ${i + 1} de ${fotos.length}`} className="block w-full">
+            <button type="button" onClick={() => abrir(i)} aria-label={`Abrir foto ${i + 1} de ${fotos.length}`} className="pressionavel block w-full">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={f.miniatura} alt="" loading="lazy" className="aspect-square w-full rounded-2xl bg-surface-2 object-cover" />
             </button>
             {f.id === capaFotoId && (
-              <span className="pointer-events-none absolute left-1.5 top-1.5 rounded-full bg-bg/90 px-2 py-0.5 text-[11px] font-bold">capa</span>
+              <span className="pointer-events-none absolute left-1.5 top-1.5 rounded-full bg-surface px-2 py-0.5 text-[11px] font-extrabold text-ink">capa</span>
             )}
           </li>
         ))}
 
         <li>
           <label
-            className={`flex aspect-square w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-[1.5px] border-dashed border-line text-center text-ink-2 transition-colors hover:border-link hover:text-ink has-focus-visible:outline-2 has-focus-visible:outline-link ${
+            className={`pressionavel flex aspect-square w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-accent bg-surface text-center text-link transition-colors hover:bg-plan has-focus-visible:outline-2 has-focus-visible:outline-link ${
               envio ? "pointer-events-none opacity-60" : ""
             }`}
           >
@@ -124,7 +126,7 @@ export function GaleriaFotos({
               }}
             />
             {envio ? (
-              <span className="px-1 text-[13px] font-semibold">
+              <span className="px-1 text-[13px] font-extrabold">
                 Enviando
                 <br />
                 {envio.feitas} de {envio.total}
@@ -134,7 +136,7 @@ export function GaleriaFotos({
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                   <path d="M12 5v14M5 12h14" />
                 </svg>
-                <span className="text-[13px] font-semibold">{fotos.length ? "Mais fotos" : "Adicionar fotos"}</span>
+                <span className="text-[13px] font-extrabold">{fotos.length ? "Mais fotos" : "Adicionar fotos"}</span>
               </>
             )}
           </label>
@@ -160,11 +162,11 @@ export function GaleriaFotos({
               "Wikipedia"
             )}
             . Para usar uma de vocês, abra a foto e toque em “Usar como capa”.{" "}
-            <button type="button" disabled={ocupado} onClick={() => acao(() => trocarFotoDoLugar(itemId))} className="font-bold text-link">
+            <button type="button" disabled={ocupado} onClick={() => acao(() => trocarFotoDoLugar(itemId))} className="font-extrabold text-link">
               {ocupado ? "Trocando…" : "Trocar por outra"}
             </button>
             {" · "}
-            <button type="button" disabled={ocupado} onClick={() => acao(() => removerFotoDoLugar(itemId))} className="font-bold text-link">
+            <button type="button" disabled={ocupado} onClick={() => acao(() => removerFotoDoLugar(itemId))} className="font-extrabold text-link">
               Tirar a foto {de}
             </button>
           </p>
@@ -173,7 +175,7 @@ export function GaleriaFotos({
             type="button"
             disabled={ocupado}
             onClick={() => acao(() => buscarFotoDoLugar(itemId))}
-            className="min-h-10 self-start rounded-full border-[1.5px] border-line px-4 text-sm font-bold text-ink hover:bg-surface disabled:opacity-60"
+            className={botaoPequeno}
           >
             {ocupado ? "Procurando…" : `Usar uma foto ${de} como capa`}
           </button>
@@ -187,7 +189,7 @@ export function GaleriaFotos({
           if (e.key === "ArrowLeft") mudar(-1);
           if (e.key === "ArrowRight") mudar(1);
         }}
-        className="m-0 h-dvh max-h-none w-screen max-w-none bg-black/95 p-0 text-white backdrop:bg-black"
+        className="visor m-0 h-dvh max-h-none w-screen max-w-none bg-[#141216] p-0 text-white backdrop:bg-[#141216]"
       >
         {atual && (
           <div className="flex h-full flex-col">
