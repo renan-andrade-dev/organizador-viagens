@@ -94,7 +94,7 @@ export function GaleriaFotos({
   const mudar = (passo: number) => setAberta((i) => (i + passo + fotos.length) % fotos.length);
 
   return (
-    <section className="flex flex-col gap-2.5">
+    <section data-enviando={envio ? "" : undefined} className="flex flex-col gap-2.5">
       <div className="flex items-baseline justify-between">
         <h2 className="font-display text-xl">
           Fotos {fotos.length > 0 && <span className="font-sans text-[13px] text-ink-2">{fotos.length}</span>}

@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Nunito, Playfair_Display } from "next/font/google";
 import { ThemeProvider } from "next-themes";
+import { Suspense } from "react";
+import { AtualizarAoVoltar } from "@/components/atualizar-ao-voltar";
 import { CorDaBarra } from "@/components/cor-da-barra";
 import "./globals.css";
 
@@ -44,6 +46,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full font-sans">
         <ThemeProvider attribute="data-theme" defaultTheme="system" enableSystem disableTransitionOnChange>
           <CorDaBarra />
+          {/* Lê o endereço atual, que só existe no acesso: por isso o Suspense */}
+          <Suspense>
+            <AtualizarAoVoltar />
+          </Suspense>
           {children}
         </ThemeProvider>
       </body>

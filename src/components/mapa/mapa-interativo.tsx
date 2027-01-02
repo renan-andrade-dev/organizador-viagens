@@ -210,10 +210,15 @@ export function MapaInterativo({ itens, itemInicial, visaoInicial = "brasil" }: 
   }, [pronto, visao]);
 
   // Item selecionado: aproxima no mapa e rola a lista até o card
+  const focado = useRef<{ mapa: MapaLib; toques: number; id: string }>(undefined);
   useEffect(() => {
     if (!pronto || !selecionado) return;
+    // Dados novos (o app se atualiza ao voltar) não puxam o mapa de volta para o item
+    const f = focado.current;
+    if (f && f.mapa === pronto.mapa && f.toques === toques && f.id === selecionado) return;
     const item = itens.find((i) => i.id === selecionado);
     if (!item?.coordenadas) return;
+    focado.current = { mapa: pronto.mapa, toques, id: selecionado };
     pronto.mapa.flyTo({
       center: item.coordenadas,
       // Viagem dentro de SP (uma cidade) não precisa chegar ao nível das ruas
