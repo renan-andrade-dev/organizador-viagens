@@ -133,27 +133,25 @@ export function AtalhosTipos({ titulo }: { titulo: string }) {
   );
 }
 
-/** Um item da lista de desejos em destaque, para a lista não virar depósito (muda a cada visita) */
+/** Um item da lista de desejos em destaque, para a lista não virar depósito (muda a cada visita). O cartão inteiro abre o item. */
 export function Sugestao({ item }: { item: Item }) {
   const ideia = ideiaDe(item.sugeridoPor);
 
   return (
-    <div className="mx-5 flex items-center gap-3 rounded-[20px] bg-sugestao p-2.5 lg:mx-0">
+    <Link
+      href={`/item/${item.id}`}
+      aria-label={`Que tal tirar da lista? ${item.titulo}`}
+      className="pressionavel group mx-5 flex items-center gap-3 rounded-[20px] bg-sugestao p-2.5 text-on-sugestao no-underline lg:mx-0"
+    >
       <Miniatura item={item} anel={false} className="size-[46px] rounded-[13px]" tamanhoIcone={20} />
-      <p className="min-w-0 text-[13px] leading-[1.3] text-on-sugestao">
+      <span className="min-w-0 text-[13px] leading-[1.3]">
         Que tal tirar da lista?
-        <Link href={`/item/${item.id}`} className="block truncate text-[15px] font-bold text-ink no-underline hover:underline">
-          {item.titulo}
-        </Link>
+        <span className="block truncate text-[15px] font-bold text-ink group-hover:underline">{item.titulo}</span>
         {ideia ?? nomeTipo[item.tipo]}
-      </p>
-      <Link
-        href={`/item/${item.id}`}
-        aria-label={`Planejar ${item.titulo}`}
-        className="pressionavel ml-auto flex h-11 flex-none items-center rounded-full border border-line bg-surface px-4 text-[13px] font-extrabold text-ink no-underline"
-      >
+      </span>
+      <span className="ml-auto flex h-11 flex-none items-center rounded-full border border-line bg-surface px-4 text-[13px] font-extrabold text-ink">
         Planejar
-      </Link>
-    </div>
+      </span>
+    </Link>
   );
 }

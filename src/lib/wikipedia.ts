@@ -322,13 +322,23 @@ const ESTADOS: Record<string, string> = {
   RS: "Rio Grande do Sul", RO: "Rondônia", RR: "Roraima", SC: "Santa Catarina", SP: "São Paulo", SE: "Sergipe", TO: "Tocantins",
 };
 
-const E_LUGAR =
-  /munic[ií]pio|cidade|capital|bairro|distrito|povoado|vila|aldeia|praia|ilha|arquipélago|estado|província|região|país|parque|unidade de conservação|serra|chapada|cachoeira|lago|montanha|vale/i;
+/** Coordenadas do Wikidata (a base de dados da Wikipedia) para a página que não traz as dela */
+async function comPosicao(p: Pagina): Promise<Pagina> {
+  const assunto = p.pageprops?.wikibase_item;
+  if (p.coordinates?.length || p.pageprops?.disambiguation || !assunto) return p;
+  const url = new URL("https://www.wikidata.org/w/api.php");
+  url.search = new URLSearchParams({ action: "wbgetclaims", format: "json", entity: assunto, property: "P625" }).toString();
+  const r = await fetch(url, { headers: CABECALHOS, signal: AbortSignal.timeout(4000) });
+  if (!r.ok) return p;
+  type Claims = { claims?: { P625?: { mainsnak: { datavalue?: { value: { latitude: number; longitude: number } } } }[] } };
+  const ponto = ((await r.json()) as Claims).claims?.P625?.[0]?.mainsnak.datavalue?.value;
+  return ponto ? { ...p, coordinates: [{ lat: ponto.latitude, lon: ponto.longitude }] } : p;
+}
 
 /**
- * Foto de um lugar. A página precisa ter o nome procurado e ser mesmo de um lugar (posição no mapa ou
- * descrição). Quando o item tem posição, ela também precisa estar perto: a Trindade de Paraty não pega a
- * foto da de Goiás. Sem posição, só vale o nome exato e sem ambiguidade.
+ * Foto de um lugar. A página precisa ter o nome procurado e ser mesmo de um lugar, ou seja, ter posição
+ * no mapa (a descrição não basta: a da lenda do Eldorado fala em "cidade"). Quando o item tem posição, ela
+ * também precisa estar perto: a Trindade de Paraty não pega a foto da de Goiás. Sem posição, só vale o nome exato e sem ambiguidade.
  */
 export async function fotoDoLugar(
   titulo: string,
@@ -342,16 +352,16 @@ export async function fotoDoLugar(
   const onde = limpar(local.split(",")[0]);
   const nomes = unicos([nome, comMaiusculas(nome), cortado, comMaiusculas(cortado)]).filter((n) => n.length >= 3);
 
-  /** Distância até o lugar escolhido; undefined se não dá para medir */
-  const distancia = (p: Pagina) =>
-    posicao && p.coordinates?.length ? distanciaKm(posicao, [p.coordinates[0].lon, p.coordinates[0].lat]) : undefined;
-  const eLugar = (p: Pagina) => !p.pageprops?.disambiguation && E_LUGAR.test(p.description ?? (p.coordinates?.length ? "lugar" : ""));
+  const eLugar = (p: Pagina) => Boolean(p.coordinates?.length && !p.pageprops?.disambiguation);
+  /** Distância até o lugar escolhido (zero quando o item não tem posição para comparar) */
+  const distancia = (p: Pagina) => (posicao ? distanciaKm(posicao, [p.coordinates![0].lon, p.coordinates![0].lat]) : 0);
 
   const porNomeExato = async (candidatos: string[], raio: number) => {
     const pagina = await paginasExatas("pt", candidatos);
     for (const n of candidatos) {
-      const p = pagina(n);
-      if (!p || !(eLugar(p) || (p.coordinates?.length && !p.pageprops?.disambiguation))) continue;
+      const achada = pagina(n);
+      const p = achada && (await comPosicao(achada));
+      if (!p || !eLugar(p)) continue;
       // País: a posição é o centro (ou a capital), longe de quase tudo; e a imagem principal é a bandeira
       if (/^país\b/i.test(p.description ?? "")) {
         const turismo = ["em", "no", "na", "nos", "nas"].map((em) => `Turismo ${em} ${p.title}`);
@@ -360,7 +370,7 @@ export async function fotoDoLugar(
         if (foto) return foto;
         continue;
       }
-      if ((distancia(p) ?? 0) > raio) continue;
+      if (distancia(p) > raio) continue;
       const foto = fotoDaPagina(p, LARGURA_LUGAR);
       if (foto) return foto;
     }
@@ -384,22 +394,18 @@ export async function fotoDoLugar(
         gsrsearch: onde && !normal(n).includes(normal(onde)) ? `${n} ${onde}` : n,
         gsrlimit: "6",
       });
-      const comONome = (query?.pages ?? []).filter((p) => eLugar(p) && ` ${normal(semParenteses(p.title))} `.includes(` ${normal(n)} `));
-      const km = (p: Pagina) => {
-        const d = distancia(p);
-        if (d !== undefined) return d;
-        // Sem coordenada na página, o título precisa dizer de onde é: "Trindade (Paraty)"
-        const entreParenteses = normal(/\((.*?)\)/.exec(p.title)?.[1] ?? "");
-        return onde && entreParenteses === normal(onde) ? 0 : Infinity;
-      };
-      for (const p of comONome.filter((p) => km(p) <= (viagem ? 60 : 5)).sort((a, b) => km(a) - km(b))) {
+      const comONome = (query?.pages ?? []).filter((p) => ` ${normal(semParenteses(p.title))} `.includes(` ${normal(n)} `));
+      const perto = (await Promise.all(comONome.map(comPosicao)))
+        .filter((p) => eLugar(p) && distancia(p) <= (viagem ? 60 : 5))
+        .sort((a, b) => distancia(a) - distancia(b));
+      for (const p of perto) {
         const foto = fotoDaPagina(p, LARGURA_LUGAR);
         if (foto) return foto;
       }
     }
 
     // 3. O título pode ser um apelido ("Aniversário de namoro"): numa viagem, vale a cidade escolhida no mapa
-    return viagem && onde.length >= 3 ? await porNomeExato([onde], 60) : undefined;
+    return viagem && onde.length >= 3 ? await porNomeExato(unicos([...deOnde.map((d) => `${onde} (${d})`), onde]), 60) : undefined;
   } catch {
     // Sem foto do lugar não é erro: o item fica com a capa colorida
     return undefined;
